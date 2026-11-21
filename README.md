@@ -16,7 +16,7 @@
 
 ## What's in this book
 
-This book teaches **PostgreSQL** the way you will actually use it — through one running system, **Lumina Helpdesk**, a support-ticketing database that grows chapter by chapter from an empty schema into something with real constraints, real indexes, real roles, and a real replica.
+This book teaches **PostgreSQL** the way you will actually use it — through one running system, **Lumina Helpdesk**, a support-ticketing database that grows chapter by chapter from an empty schema into something with real constraints, real indexes, real roles, and a real logical replica.
 
 Across five parts and twenty-three chapters you go from schema design and CRUD through relational thinking — joins, aggregation, subqueries and CTEs, window functions — into what makes PostgreSQL PostgreSQL: JSONB beside relational columns, full-text search, server-side functions and triggers, and MVCC concurrency explained without hand-waving. The back half is operations: indexes, EXPLAIN and query tuning, security and row-level security, backups and monitoring, partitioning, and streaming replication with connection pooling. The last three chapters connect it to application code — raw Npgsql, EF Core, and pgvector for semantic and hybrid search.
 

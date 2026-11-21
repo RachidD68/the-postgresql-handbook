@@ -6,3 +6,5 @@ SELECT created_at FROM ticket WHERE reference = 'LUM-1036';
 
 SET timezone TO 'America/New_York';
 SELECT created_at FROM ticket WHERE reference = 'LUM-1036';
+
+RESET timezone;

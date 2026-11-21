@@ -20,10 +20,10 @@ public class Tag
 //   modelBuilder.Entity<Ticket>()
 //       .HasMany(t => t.Tags).WithMany()
 //       .UsingEntity("ticket_tag",
-//           l => l.HasOne(typeof(Tag)).WithMany()
-//                 .HasForeignKey("tag_id"),
-//           r => r.HasOne(typeof(Ticket)).WithMany()
-//                 .HasForeignKey("ticket_id"));
+//           right => right.HasOne(typeof(Tag)).WithMany()
+//                         .HasForeignKey("tag_id"),
+//           left => left.HasOne(typeof(Ticket)).WithMany()
+//                       .HasForeignKey("ticket_id"));
 
 public static class TagQueryDemo
 {

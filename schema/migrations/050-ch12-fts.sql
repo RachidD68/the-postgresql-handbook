@@ -5,8 +5,8 @@
 ALTER TABLE lumina.ticket
     ADD COLUMN search_tsv tsvector
         GENERATED ALWAYS AS (
-            setweight(to_tsvector('english', subject), 'A') ||
-            setweight(to_tsvector('english', body),    'B')
+            setweight(to_tsvector('english', coalesce(subject, '')), 'A') ||
+            setweight(to_tsvector('english', coalesce(body, '')),    'B')
         ) STORED;
 
 CREATE INDEX ticket_search_idx ON lumina.ticket USING gin (search_tsv);

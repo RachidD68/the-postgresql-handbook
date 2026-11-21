@@ -44,8 +44,10 @@ ALTER TABLE lumina.ticket FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY customer_isolation ON lumina.ticket
     TO lumina_app
-    USING (customer_id = current_setting('app.customer_id', true)::bigint)
-    WITH CHECK (customer_id = current_setting('app.customer_id', true)::bigint);
+    USING (customer_id =
+        nullif(current_setting('app.customer_id', true), '')::bigint)
+    WITH CHECK (customer_id =
+        nullif(current_setting('app.customer_id', true), '')::bigint);
 
 -- Staff tooling sees every row; policies are additive by audience.
 CREATE POLICY staff_full_access ON lumina.ticket
@@ -61,7 +63,7 @@ SET search_path = lumina, pg_temp
 AS $$
     SELECT reference, subject, status
     FROM ticket
-    WHERE customer_id = current_setting('app.customer_id', true)::bigint
+    WHERE customer_id = nullif(current_setting('app.customer_id', true), '')::bigint
     ORDER BY reference;
 $$;
 
