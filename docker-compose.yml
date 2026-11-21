@@ -1,7 +1,7 @@
 # The PostgreSQL Handbook — companion environment (Chapter 1)
 #
-# One `docker compose up -d` gives you PostgreSQL 18 and pgAdmin, identical to the
-# environment every listing in the book was verified against.
+# One `docker compose up -d` gives you PostgreSQL 18 and pgAdmin, the same server
+# build and settings every listing in the book was verified against.
 #
 # The image is pgvector/pgvector:pg18 — the official postgres:18 image plus the
 # pgvector extension — so the database you set up in Chapter 1 still works when
@@ -14,9 +14,9 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lumina}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - lumina-data:/var/lib/postgresql/data
+      - lumina-data:/var/lib/postgresql
     # Server-level settings that keep the book's EXPLAIN output reproducible.
     # Session/database-level knobs (jit, work_mem, ...) are pinned by
     # scripts/reset-to-chapter.ps1 via ALTER DATABASE, so they apply on any server.
@@ -34,13 +34,16 @@ services:
       retries: 10
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4:9
     container_name: lumina-pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@lumina.local}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-lumina}
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
     ports:
-      - "${PGADMIN_PORT:-8080}:80"
+      - "127.0.0.1:${PGADMIN_PORT:-8080}:80"
+    volumes:
+      - ./config/pgadmin-servers.json:/pgadmin4/servers.json:ro
     depends_on:
       db:
         condition: service_healthy
