@@ -2,7 +2,7 @@
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 23
 --              (pgvector container, port 5433)
 --
--- Listing 23.28 with ONE change: the lexical lane's contribution becomes
+-- Listing 23.30 with ONE change: the lexical lane's contribution becomes
 -- 2.0 / (60 + rank). Query vectors follow the fixture convention (borrow
 -- the stored embedding of the article nearest the query's topic — the
 -- FixtureEmbedder's rule). Repeat the pair below for each query by

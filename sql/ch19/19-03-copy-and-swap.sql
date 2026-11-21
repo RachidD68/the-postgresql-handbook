@@ -17,3 +17,5 @@ ALTER TABLE ticket_event   RENAME TO ticket_event_flat;
 ALTER TABLE ticket_event_p RENAME TO ticket_event;
 
 COMMIT;
+
+ANALYZE ticket_event;

@@ -6,10 +6,11 @@
 -- Inside a transaction, the new value exists but cannot be used yet:
 BEGIN;
 ALTER TYPE ticket_priority ADD VALUE 'critical' AFTER 'urgent';
-SELECT enum_range(NULL::ticket_priority);   -- shows critical already
-SELECT 'critical'::ticket_priority;
+SELECT enum_range(NULL::ticket_priority);
 -- ERROR:  unsafe use of new value "critical" of enum type ticket_priority
 -- HINT:   New enum values must be committed before they can be used.
+-- SELECT 'critical'::ticket_priority; fails the same way. (Try it in a
+-- fresh transaction: after the error above, this one is aborted.)
 ROLLBACK;
 
 -- Committed, it works — and is now permanent, because there is no

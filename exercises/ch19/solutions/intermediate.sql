@@ -20,7 +20,9 @@ ORDER BY occurred_at;
 ROLLBACK;
 
 -- The March row routed to its month. The 2027 row was ROUTED, not
--- rejected: it is now a squatter in DEFAULT, and as long as it sits there
--- every one-sided date query must scan DEFAULT too — the conveyor
--- discipline failed silently, which is exactly what the chapter's
--- DEFAULT-count health check exists to page you about.
+-- rejected: it is now a squatter in DEFAULT. Left committed, it would make
+-- CREATE TABLE ... PARTITION OF for January 2027 fail ("updated partition
+-- constraint for default partition would be violated by some row") until
+-- someone moved it out. The conveyor discipline failed silently, which is
+-- exactly what the chapter's DEFAULT-count health check exists to page you
+-- about.

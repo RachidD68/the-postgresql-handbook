@@ -8,7 +8,8 @@ SELECT count(*) FROM ticket WHERE upper(channel) = 'PHONE';
 --  ... and rows=400 ESTIMATED vs 8,002 actual: the planner has no
 --  statistics on an expression, so it guesses.
 
--- Cure 1 — the rewrite (35.4 ms): the column is already lowercase.
+-- Cure 1 — the rewrite (35.4 ms): the seed stores channel in lowercase.
+-- (No constraint promises that, so the rewrite is only as safe as the habit.)
 EXPLAIN ANALYZE
 SELECT count(*) FROM ticket WHERE channel = 'phone';
 --  Still a Seq Scan, but no function call per row — and the estimate

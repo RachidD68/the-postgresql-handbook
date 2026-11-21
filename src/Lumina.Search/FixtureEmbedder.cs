@@ -22,6 +22,9 @@ public sealed class FixtureEmbedder(NpgsqlDataSource source) : IEmbedder
         // meaningful, and obviously not an embedding model. The chapter's
         // running query ("scanner keeps grabbing two pages at a time") routes
         // to the document-feeder article, exactly as the SQL listings do.
+        // Any other text falls through to the first article by id, so
+        // Exercise 23.3's 'DKIM' and 'slow dashboard' runs belong on the SQL
+        // path, where the preamble names the anchor article explicitly.
         var anchor =
             text.Contains("page", StringComparison.OrdinalIgnoreCase) ||
             text.Contains("feed", StringComparison.OrdinalIgnoreCase) ||

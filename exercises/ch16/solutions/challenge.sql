@@ -6,7 +6,7 @@ WITH lb AS (
     SELECT a.full_name, count(t.resolution_minutes) AS resolved
     FROM agent AS a
     LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
-    GROUP BY a.full_name
+    GROUP BY a.id, a.full_name
 )
 SELECT full_name, resolved
 FROM lb
@@ -20,7 +20,7 @@ WITH lb AS (
     SELECT a.full_name, count(t.resolution_minutes) AS resolved
     FROM agent AS a
     LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
-    GROUP BY a.full_name
+    GROUP BY a.id, a.full_name
 )
 SELECT full_name, resolved
 FROM lb
@@ -56,7 +56,7 @@ WITH lb AS (
     SELECT a.full_name, count(t.resolution_minutes) AS resolved
     FROM agent AS a
     LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
-    GROUP BY a.full_name
+    GROUP BY a.id, a.full_name
 )
 SELECT full_name, resolved
 FROM lb
@@ -71,7 +71,7 @@ WITH lb AS (
     SELECT a.full_name, count(t.resolution_minutes) AS resolved
     FROM agent AS a
     LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
-    GROUP BY a.full_name
+    GROUP BY a.id, a.full_name
 )
 SELECT full_name, resolved
 FROM lb
@@ -80,7 +80,9 @@ OFFSET 10 LIMIT 10;
 
 ROLLBACK;
 
--- Keyset's page was the honest one because it anchors to the last row the
--- reader actually saw; OFFSET anchors to a row COUNT from the top, and the
--- top just changed. (Mixed ASC/DESC sorts need the expanded OR form — row
--- comparison requires all keys to point the same way.)
+-- Verdict: OFFSET duplicated and keyset gapped. Keyset anchors to the last
+-- row the reader actually saw, so it cannot repeat a row; OFFSET anchors to
+-- a row COUNT from the top, and the top just changed. Neither survives a
+-- row whose sort key moves across the page boundary. (Mixed ASC/DESC sorts
+-- need the expanded OR form — row comparison requires all keys to point
+-- the same way.)

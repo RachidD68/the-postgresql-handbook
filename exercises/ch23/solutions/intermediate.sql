@@ -18,9 +18,11 @@ ORDER BY kb.embedding <=> :'qv'::vector
 LIMIT 5;
 
 -- What happened to the query's shape: almost nothing — a Chapter 7 join
--- and a WHERE slid in beside the ORDER BY ... LIMIT, and metadata
--- filtering composed with ANN search in one statement. That is §1's
--- promised payoff: no second system, no post-filtering dance.
+-- and a WHERE slid in beside the ORDER BY ... LIMIT, so the filter and
+-- the ranking run in one statement. That is §1's promised payoff: no
+-- second system to keep in sync. The planner still picks one access path
+-- (filter first and sort exactly, or walk the HNSW and filter afterward),
+-- and on a large corpus the second can return fewer than LIMIT rows.
 --
 -- The inner join also quietly dropped every article whose ticket_id is
 -- NULL (general knowledge distilled from no ticket). Decide whether that

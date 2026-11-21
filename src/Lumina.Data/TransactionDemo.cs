@@ -18,6 +18,7 @@ public static class TransactionDemo
             {
                 // Both writes commit together or not at all — Chapter 14's
                 // resolve-and-refund pair, now as application code.
+                int resolved;
                 await using (var resolve = new NpgsqlCommand(
                     """
                     UPDATE ticket
@@ -26,7 +27,16 @@ public static class TransactionDemo
                     """, connection, tx))
                 {
                     resolve.Parameters.AddWithValue("LUM-1031");
-                    await resolve.ExecuteNonQueryAsync();
+                    resolved = await resolve.ExecuteNonQueryAsync();
+                }
+
+                if (resolved == 0)
+                {
+                    // Already resolved by an earlier run. A second refund event
+                    // would be a second refund, so leave without writing.
+                    await tx.RollbackAsync();
+                    Console.WriteLine("Already resolved; no refund recorded.");
+                    return;
                 }
 
                 await using (var record = new NpgsqlCommand(
@@ -45,10 +55,11 @@ public static class TransactionDemo
                 Console.WriteLine($"Refund committed on attempt {attempt}.");
                 return;
             }
-            catch (PostgresException ex)
-                when (ex.SqlState == PostgresErrorCodes.SerializationFailure)
+            catch (PostgresException ex) when (ex.SqlState
+                is PostgresErrorCodes.SerializationFailure   // 40001
+                or PostgresErrorCodes.DeadlockDetected)      // 40P01
             {
-                // 40001 is not an error to log — it is a transaction to retry.
+                // Neither code is an error to log; each is a transaction to retry.
                 await tx.RollbackAsync();
                 if (attempt == maxAttempts) throw;
                 await Task.Delay(50 * attempt);

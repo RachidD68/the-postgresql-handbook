@@ -5,4 +5,4 @@
 CREATE TABLE scratch_code (code varchar(8));
 
 -- Eight felt generous. Then the format grew.
-INSERT INTO scratch_code VALUES ('LUM-1036-URGENT');
+INSERT INTO scratch_code (code) VALUES ('LUM-1036-URGENT');

@@ -5,7 +5,7 @@
 
 -- One ALTER POLICY, in place — no drop, no recreate:
 ALTER POLICY staff_full_access ON ticket
-    USING (team_id = current_setting('app.team_id', true)::bigint);
+    USING (team_id = nullif(current_setting('app.team_id', true), '')::bigint);
 
 -- Verify with two team ids (support_agent has column grants on ticket):
 SET ROLE support_agent;

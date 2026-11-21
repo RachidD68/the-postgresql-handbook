@@ -6,4 +6,4 @@ SELECT a.full_name, count(t.resolution_minutes) AS resolved,
        rank() OVER (ORDER BY count(t.resolution_minutes) DESC) AS leaderboard
 FROM agent AS a
 LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
-GROUP BY a.full_name;
+GROUP BY a.id, a.full_name;

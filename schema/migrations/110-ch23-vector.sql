@@ -53,7 +53,9 @@ CREATE INDEX IF NOT EXISTS kb_article_embedding_hnsw
 CREATE INDEX IF NOT EXISTS kb_article_search_idx
     ON lumina.kb_article USING gin (search_tsv);
 
--- Chapter 11's containment operator stays indexable here too, so a metadata
--- filter composes with an ANN order-by without turning into a full scan.
+-- Chapter 11's containment operator stays indexable here too. The planner
+-- uses this GIN or the HNSW for a filtered nearest-neighbor query, never both
+-- in one scan: it either finds the matching rows and sorts them exactly, or
+-- walks the HNSW and filters what the walk returns.
 CREATE INDEX IF NOT EXISTS kb_article_metadata_gin
     ON lumina.kb_article USING gin (metadata);

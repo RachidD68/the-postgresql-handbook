@@ -9,7 +9,7 @@ SET search_path = lumina, pg_temp
 AS $$
     SELECT reference, subject, status
     FROM ticket
-    WHERE customer_id = current_setting('app.customer_id', true)::bigint
+    WHERE customer_id = nullif(current_setting('app.customer_id', true), '')::bigint
     ORDER BY reference;
 $$;
 

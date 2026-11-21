@@ -51,7 +51,13 @@ public class LuminaDbContext : DbContext
                 .ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
         });
 
-        modelBuilder.Entity<Customer>(c => c.ToTable("customer"));
+        modelBuilder.Entity<Customer>(c =>
+        {
+            c.ToTable("customer");
+            // Declared, not inferred: otherwise EF sends text parameters,
+            // and citext = text compares case-sensitively.
+            c.Property(x => x.Email).HasColumnType("citext");
+        });
         modelBuilder.Entity<TicketComment>(c => c.ToTable("ticket_comment"));
 
         modelBuilder.Entity<TicketEvent>(e =>

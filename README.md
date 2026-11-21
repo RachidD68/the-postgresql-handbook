@@ -4,7 +4,7 @@
   <img src="assets/cover-front.png" alt="The PostgreSQL Handbook — cover" width="420">
 </p>
 
-<p align="center"><strong>From First Query to Production</strong></p>
+<p align="center"><strong>From First Query to Production Database</strong></p>
 
 <p align="center"><em>From your first SELECT to indexes, query plans, row-level security, backups, partitioning, and replication — every listing verified against a live PostgreSQL 18.4.</em></p>
 
@@ -64,24 +64,59 @@ Five appendices follow: a native installation guide, a psql survival guide, the 
 
 > The first twenty chapters need nothing but PostgreSQL itself and a terminal. This is a SQL-first book: the C# in Chapters 21–23 connects the fluency you've already built to your application, it doesn't teach C#.
 
+### Prerequisites
+
+- **Docker** with Compose v2, or a native PostgreSQL 18 install (Appendix A)
+- **git**, to clone this repository
+- **.NET 10 SDK**, only for the `src/` projects behind Chapters 21–23
+- **Python 3 with psycopg 3** (`pip install "psycopg[binary]"`), only if you run the verification harness on Chapter 14
+
 ### Quick start
+
+macOS / Linux:
 
 ```bash
 docker compose up -d
-./scripts/reset-to-chapter.sh 22        # macOS / Linux
-.\scripts\reset-to-chapter.ps1 -Chapter 22    # Windows
+./scripts/reset-to-chapter.sh 22
 ```
 
-That gives you the exact database every Chapter 1–22 listing was verified against. (States 20 and 22 are identical — no migration lands between them.) No Docker? Appendix A covers a native install; the scripts work identically against it, connecting via the standard `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` environment variables (default `localhost:5432` as `postgres`).
+Windows (PowerShell):
+
+```powershell
+docker compose up -d
+.\scripts\reset-to-chapter.ps1 -Chapter 22
+```
+
+If the shell answers `Permission denied` to the first form, run the script through bash instead: `bash scripts/reset-to-chapter.sh 22`.
+
+That gives you the exact database every Chapter 1–22 listing was verified against. (States 20 and 22 are identical — no migration lands between them.) No Docker? Appendix A covers a native install; the scripts work identically against it, connecting via the standard `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` environment variables (default `localhost:5432` as `postgres`). When a reset script finds no `psql` on your machine, it runs the one inside the `lumina-db` container, so Docker alone is enough.
+
+What `docker compose up -d` starts:
+
+- **PostgreSQL 18** in the container `lumina-db`, published on `127.0.0.1:5432`. The superuser is `postgres` and the password is `lumina`. A `psql` on your own machine needs that password, so set `PGPASSWORD=lumina` or add a pgpass entry.
+- **pgAdmin** (`dpage/pgadmin4:9`) at <http://localhost:8080>. Log in with `admin@example.com` / `lumina`. The server is already registered as **Lumina (lumina-db)** under the group *The PostgreSQL Handbook*; pgAdmin asks for the `postgres` password (`lumina`) the first time you open it.
+
+Both ports are bound to the loopback interface, so nothing is reachable from another machine on your network. To change a port, a password, or the pgAdmin login, copy `.env.example` to `.env` and edit the values there.
+
+**The data volume.** PostgreSQL 18 images keep their data under `/var/lib/postgresql/18/docker`, so the compose file mounts the `lumina-data` volume at `/var/lib/postgresql`. Earlier copies of this file mounted it at `/var/lib/postgresql/data`, which the 18 image refuses to start on. If you ran one of those, remove the old volume once with `docker compose down -v`, then run `docker compose up -d` again. That deletes whatever the volume held, and the reset script rebuilds the database.
 
 **Chapter 23 (pgvector) is the one exception.** It needs the pgvector-enabled image specifically, and if you already have a native PostgreSQL install on the default port, `docker compose up -d` will collide with it. Give the container its own port and point the scripts at it:
 
+macOS / Linux:
+
 ```bash
+POSTGRES_PORT=5433 docker compose up -d
+PGPORT=5433 PGPASSWORD=lumina ./scripts/reset-to-chapter.sh 23
+```
+
+Windows (PowerShell):
+
+```powershell
 $env:POSTGRES_PORT = '5433'
 docker compose up -d
 $env:PGPORT     = '5433'
 $env:PGPASSWORD = 'lumina'
-.\scripts\reset-to-chapter.ps1 -Chapter 23    # or: ./scripts/reset-to-chapter.sh 23
+.\scripts\reset-to-chapter.ps1 -Chapter 23
 ```
 
 (Or stop your native server and skip the `PGPORT` overrides if you'd rather keep everything on 5432 — either works, just not both servers on the same port.)
@@ -99,7 +134,11 @@ cd the-postgresql-handbook
 .\tools\verify-listings.ps1 -Chapter 7
 ```
 
-Runs every listing in Chapter 7 against a fresh `reset-to-chapter` state and checks output where the book declares `match`. This is the same harness every chapter was verified with before it shipped — 100% of non-skipped listings pass, and every listing meant to fail does so with the SQLSTATE the book names.
+Runs every listing in Chapter 7 against a fresh `reset-to-chapter` state and checks how each one ends: a listing meant to run must exit cleanly, and a listing meant to fail must fail with the SQLSTATE the book names. This is the same harness every chapter was verified with before it shipped — 100% of non-skipped listings pass, and every listing meant to fail does so with its declared SQLSTATE.
+
+The harness does not compare result grids. The output the book prints was captured separately by `tools/capture-output.ps1` and is stored in `sql/chNN/.expected/`, one file per printed output, so you can check your own results against those files by eye or with `diff`.
+
+It is also Windows-only for now. It is a PowerShell script that needs a `psql` on the host (unlike `reset-to-chapter`, it has no Docker fallback), and Chapter 14's two-connection listings additionally need `python` with psycopg 3. On macOS or Linux, reset with `reset-to-chapter.sh` and run the files in `sql/chNN/` through `psql` yourself.
 
 ### Run a companion project
 
@@ -112,16 +151,17 @@ dotnet run --project src/Lumina.Search        # Chapter 23: pgvector hybrid sear
 
 | Path | What it is |
 |---|---|
-| `docker-compose.yml` | PostgreSQL 18 (`pgvector/pgvector:pg18`) + pgAdmin — the Chapter 1 environment |
+| `docker-compose.yml` | PostgreSQL 18 (`pgvector/pgvector:pg18`) + pgAdmin (`dpage/pgadmin4:9`), both published on `127.0.0.1` only — the Chapter 1 environment |
+| `.env.example` | The compose defaults (ports, passwords, pgAdmin login). Copy to `.env` to override them |
 | `schema/` | `010-core-schema.sql` (Chapter 2, frozen once shipped) plus additive migrations, one per schema-changing chapter |
 | `seed/` | Deterministic data: `seed-core.sql` (the 40 tickets the book narrates), `seed-bulk.sql` (80k tickets for the performance chapters) |
-| `sql/chNN/` | **Generated** — every listing printed in chapter NN, exactly as printed. Do not edit; they are emitted from the book's own source |
+| `sql/chNN/` | **Generated** — every listing printed in chapter NN, exactly as printed. Do not edit; they are emitted from the book's own source. `sql/chNN/.expected/` holds the captured output the book prints |
 | `sql/manifests/` | **Generated** — the listing manifest per chapter, kept in sync with the book at render time |
 | `exercises/chNN/solutions/` | Worked solutions (basic / intermediate / challenge) for all 69 exercises |
 | `scripts/` | `reset-to-chapter.ps1 -Chapter N` (Windows) / `reset-to-chapter.sh N` (macOS/Linux) — rebuild the database to the state chapter N expects |
-| `tools/` | The verification harness (`verify-listings.ps1`) and the helpers it drives — output capture, output normalisation, and the two-connection runner Chapter 14 describes |
+| `tools/` | The verification harness (`verify-listings.ps1`) and its companions — output capture (`capture-output.ps1`), output normalisation, and the two-connection runner Chapter 14 describes |
 | `src/` | The three-project C# solution for Chapters 21–23: `Lumina.Data` (Npgsql), `Lumina.EfCore` (EF Core), `Lumina.Search` (pgvector) |
-| `config/` | The planner settings the book's `EXPLAIN` output was captured under |
+| `config/` | `book-settings.conf`, the planner settings the book's `EXPLAIN` output was captured under, and `pgadmin-servers.json`, which pre-registers the database in pgAdmin |
 
 ## Chapter state
 
@@ -129,7 +169,7 @@ Chapter state is a pure function of N: `reset-to-chapter.ps1 -Chapter N` (or `re
 
 ## Determinism
 
-Seeds use fixed ids, fixed timestamps (the book's "today" is `2026-01-15 09:00:00+00`), and prime-modulus arithmetic instead of `random()`, so your result grids match the book's byte for byte. The reset script pins `jit = off`, `work_mem`, and `random_page_cost` at the database level so your `EXPLAIN` output matches too.
+Seeds use fixed ids, fixed timestamps (the book's "today" is `2026-01-15 09:00:00+00`), and prime-modulus arithmetic instead of `random()`, so your result grids match the book's byte for byte. The reset script pins `jit = off`, `work_mem`, and `random_page_cost` at the database level so your `EXPLAIN` output matches too, and sets `timezone = 'UTC'` there so timestamps print as they do in the book.
 
 ## Errata & feedback
 

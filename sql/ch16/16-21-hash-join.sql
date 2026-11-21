@@ -5,4 +5,4 @@ EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
 SELECT c.company_name, count(*)
 FROM ticket AS t
 JOIN customer AS c ON c.id = t.customer_id
-GROUP BY c.company_name;
+GROUP BY c.id, c.company_name;

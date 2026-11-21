@@ -1,7 +1,7 @@
 -- Solution to Exercise 20.3 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 20
 -- Requires wal_level = logical. Run with:
---   psql -d lumina -f exercises/ch20/solutions/intermediate.sql
+--   psql -d lumina -f exercises/ch20/solutions/challenge.sql
 
 -- Publisher side: the row-filtered publication (listing 20.7's shape).
 CREATE PUBLICATION open_board FOR TABLE ticket
@@ -20,6 +20,10 @@ SELECT pg_create_logical_replication_slot('open_sub', 'pgoutput');
 
 -- Listing 20.5 may have already created this while you followed the
 -- chapter; drop it first so the exercise runs from either starting point.
+-- (If lumina_sub from listing 20.6 is still subscribed there, drop it
+-- before running this file: \c lumina_replica, DROP SUBSCRIPTION lumina_sub.
+-- A database that holds a subscription cannot be dropped. The chapter's
+-- route keeps the database instead: TRUNCATE lumina.ticket CASCADE.)
 DROP DATABASE IF EXISTS lumina_replica;
 CREATE DATABASE lumina_replica;
 

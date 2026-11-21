@@ -6,5 +6,5 @@ CREATE INDEX ticket_team_status_idx ON ticket (team_id, status);
 EXPLAIN (COSTS OFF)
 SELECT count(*) FROM ticket WHERE team_id = 3 AND status = 'open';
 
-EXPLAIN (COSTS OFF)
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
 SELECT reference FROM ticket WHERE status = 'open';

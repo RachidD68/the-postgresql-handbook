@@ -28,6 +28,6 @@ SELECT count(*) FROM tag;
 SELECT name FROM tag WHERE name IN ('follow-up', 'billing', 'escalated')
 ORDER BY name;
 
--- The cost to file against Chapter 18: every SAVEPOINT is a round trip and
+-- The cost to file against Chapter 3's COPY advice: every SAVEPOINT is a round trip and
 -- a subtransaction. A savepoint per row is fine for tens of rows and poison
 -- for millions — bulk loads stage into a scratch table instead.

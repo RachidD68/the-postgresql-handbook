@@ -1,10 +1,9 @@
 -- Solution to Exercise 13.2 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 13
 --
--- Note: the exercise text says RETURNS TABLE (status ticket_status, ...),
--- but ticket.status is deliberately text (Chapter 5 guarded priority with
--- an enum and left status to Chapter 6's CHECK) — so the honest signature
--- returns text.
+-- Note: the signature returns status as text, not an enum, because
+-- ticket.status is deliberately text (Chapter 5 guarded priority with
+-- an enum and left status to Chapter 6's CHECK).
 
 CREATE FUNCTION fn_customer_status_counts(c_id bigint)
 RETURNS TABLE (status text, tickets bigint)

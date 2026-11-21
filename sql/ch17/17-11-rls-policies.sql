@@ -6,8 +6,10 @@ ALTER TABLE ticket FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY customer_isolation ON ticket
     TO lumina_app
-    USING (customer_id = current_setting('app.customer_id', true)::bigint)
-    WITH CHECK (customer_id = current_setting('app.customer_id', true)::bigint);
+    USING (customer_id =
+        nullif(current_setting('app.customer_id', true), '')::bigint)
+    WITH CHECK (customer_id =
+        nullif(current_setting('app.customer_id', true), '')::bigint);
 
 CREATE POLICY staff_full_access ON ticket
     TO support_agent

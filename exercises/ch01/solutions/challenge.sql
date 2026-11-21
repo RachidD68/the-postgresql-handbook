@@ -8,6 +8,8 @@
 --      connection to server at "localhost", port 5432 failed:
 --      Connection refused
 --    ("the database is down" is a CLIENT error - psql never reached a server.)
+--    Through `docker exec -it lumina-db psql` the session ends instead, and a
+--    retry gets Docker's own error: the container is not running.
 
 -- 2. Bring it back and confirm the world survived:
 --      docker compose start
