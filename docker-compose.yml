@@ -1,15 +1,17 @@
 # The PostgreSQL Handbook — companion environment (Chapter 1)
 #
-# One `docker compose up -d` gives you PostgreSQL 18 and pgAdmin, the same server
+# One `docker compose up -d` gives you PostgreSQL 19 and pgAdmin, the same server
 # build and settings every listing in the book was verified against.
 #
-# The image is pgvector/pgvector:pg18 — the official postgres:18 image plus the
-# pgvector extension — so the database you set up in Chapter 1 still works when
-# Chapter 23 adds semantic search. Nothing else differs from stock PostgreSQL 18.
+# The image is pgvector/pgvector — the official postgres image plus the pgvector
+# extension — so the database you set up in Chapter 1 still works when Chapter 23
+# adds semantic search. It is pinned by digest: the tag names the versions
+# (pgvector 0.8.7 on PostgreSQL 19), and the @sha256 makes sure every reader pulls
+# the exact image the book was captured on, even after the tag is rebuilt.
 
 services:
   db:
-    image: pgvector/pgvector:pg18
+    image: pgvector/pgvector:0.8.7-pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
     container_name: lumina-db
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lumina}
