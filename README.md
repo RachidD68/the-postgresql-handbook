@@ -6,11 +6,13 @@
 
 <p align="center"><strong>From First Query to Production Database</strong></p>
 
-<p align="center"><em>From your first SELECT to indexes, query plans, row-level security, backups, partitioning, and replication — every listing verified against a live PostgreSQL 18.4.</em></p>
+<p align="center"><em>From your first SELECT to indexes, query plans, row-level security, backups, partitioning, and replication — every listing verified against a live PostgreSQL 19.</em></p>
 
 <p align="center"><strong>📖 <a href="https://leanpub.com/thepostgresqlhandbook">Read it on Leanpub</a> — pay what you want.</strong></p>
 
-<p align="center"><sub>The book itself ships through Leanpub, Payhip, and Amazon. This repository hosts the companion code, errata, and reader feedback.</sub></p>
+<p align="center"><sub>The book itself ships through Leanpub. This repository hosts the companion code, errata, and reader feedback.</sub></p>
+
+> **Second edition.** This repository now tracks the second edition (v2), rebased on PostgreSQL 19. It supersedes v1, which targeted PostgreSQL 18.
 
 ---
 
@@ -20,7 +22,7 @@ This book teaches **PostgreSQL** the way you will actually use it — through on
 
 Across five parts and twenty-three chapters you go from schema design and CRUD through relational thinking — joins, aggregation, subqueries and CTEs, window functions — into what makes PostgreSQL PostgreSQL: JSONB beside relational columns, full-text search, server-side functions and triggers, and MVCC concurrency explained without hand-waving. The back half is operations: indexes, EXPLAIN and query tuning, security and row-level security, backups and monitoring, partitioning, and streaming replication with connection pooling. The last three chapters connect it to application code — raw Npgsql, EF Core, and pgvector for semantic and hybrid search.
 
-Every SQL listing in this repository is real, executable SQL. Each one runs against a live PostgreSQL 18.4 through an automated harness before it is allowed into the book, and the `psql` output printed under it is captured from that run — never typed by hand. The seed data is deterministic (a fixed random seed, a fixed timestamp anchor), so the rows you get on your machine are the rows in the book, in the book's order.
+Every SQL listing in this repository is real, executable SQL. Each one runs against a live PostgreSQL 19 through an automated harness before it is allowed into the book, and the `psql` output printed under it is captured from that run — never typed by hand. The seed data is deterministic (a fixed random seed, a fixed timestamp anchor), so the rows you get on your machine are the rows in the book, in the book's order.
 
 ## Table of Contents
 
@@ -50,7 +52,7 @@ Every SQL listing in this repository is real, executable SQL. Each one runs agai
 | 22 | Gateway: PostgreSQL with EF Core | V |
 | 23 | Gateway: PostgreSQL as an AI Database with pgvector | V |
 
-Five appendices follow: a native installation guide, a psql survival guide, the SQL style guide every listing obeys, worked solutions to all 69 exercises, and a reference for what changed between PostgreSQL 16 and 18. A page-numbered index closes the book.
+Five appendices follow: a native installation guide, a psql survival guide, the SQL style guide every listing obeys, worked solutions to all 69 exercises, and a reference for what changed between PostgreSQL 17 and 19. A page-numbered index closes the book.
 
 ---
 
@@ -58,7 +60,8 @@ Five appendices follow: a native installation guide, a psql survival guide, the 
 
 ### Target stack
 
-- **PostgreSQL 18.4**, natively installed or via the provided `pgvector/pgvector:pg18` Docker image
+- **PostgreSQL 19** (the book's output was captured on 19.0), via the provided Docker image or natively installed. The image is `pgvector/pgvector:0.8.7-pg19`, pinned by digest in `docker-compose.yml`:
+  `pgvector/pgvector:0.8.7-pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5`
 - **.NET 10** / **C# 14** for the three companion projects behind Chapters 21–23 (Npgsql, EF Core, pgvector)
 - `psql` for everything else — no ORM, no framework, until Chapter 21
 
@@ -66,7 +69,7 @@ Five appendices follow: a native installation guide, a psql survival guide, the 
 
 ### Prerequisites
 
-- **Docker** with Compose v2, or a native PostgreSQL 18 install (Appendix A)
+- **Docker** with Compose v2, or a native PostgreSQL 19 install (Appendix A)
 - **git**, to clone this repository
 - **.NET 10 SDK**, only for the `src/` projects behind Chapters 21–23
 - **Python 3 with psycopg 3** (`pip install "psycopg[binary]"`), only if you run the verification harness on Chapter 14
@@ -93,12 +96,12 @@ That gives you the exact database every Chapter 1–22 listing was verified agai
 
 What `docker compose up -d` starts:
 
-- **PostgreSQL 18** in the container `lumina-db`, published on `127.0.0.1:5432`. The superuser is `postgres` and the password is `lumina`. A `psql` on your own machine needs that password, so set `PGPASSWORD=lumina` or add a pgpass entry.
+- **PostgreSQL 19** (with pgvector 0.8.7) in the container `lumina-db`, published on `127.0.0.1:5432`. The superuser is `postgres` and the password is `lumina`. A `psql` on your own machine needs that password, so set `PGPASSWORD=lumina` or add a pgpass entry.
 - **pgAdmin** (`dpage/pgadmin4:9`) at <http://localhost:8080>. Log in with `admin@example.com` / `lumina`. The server is already registered as **Lumina (lumina-db)** under the group *The PostgreSQL Handbook*; pgAdmin asks for the `postgres` password (`lumina`) the first time you open it.
 
 Both ports are bound to the loopback interface, so nothing is reachable from another machine on your network. To change a port, a password, or the pgAdmin login, copy `.env.example` to `.env` and edit the values there.
 
-**The data volume.** PostgreSQL 18 images keep their data under `/var/lib/postgresql/18/docker`, so the compose file mounts the `lumina-data` volume at `/var/lib/postgresql`. Earlier copies of this file mounted it at `/var/lib/postgresql/data`, which the 18 image refuses to start on. If you ran one of those, remove the old volume once with `docker compose down -v`, then run `docker compose up -d` again. That deletes whatever the volume held, and the reset script rebuilds the database.
+**The data volume.** Since PostgreSQL 18, the images keep their data in a per-version directory under `/var/lib/postgresql`, so the compose file mounts the `lumina-data` volume there. A volume left over from the first edition still holds its PostgreSQL 18 cluster in that version's own directory; the 19 container does not read it and initializes a fresh cluster beside it. If you ran the first edition's compose file, start clean by removing the old volume once with `docker compose down -v`, then run `docker compose up -d` again. That deletes whatever the volume held, and the reset script rebuilds the database.
 
 **Chapter 23 (pgvector) is the one exception.** It needs the pgvector-enabled image specifically, and if you already have a native PostgreSQL install on the default port, `docker compose up -d` will collide with it. Give the container its own port and point the scripts at it:
 
@@ -151,7 +154,7 @@ dotnet run --project src/Lumina.Search        # Chapter 23: pgvector hybrid sear
 
 | Path | What it is |
 |---|---|
-| `docker-compose.yml` | PostgreSQL 18 (`pgvector/pgvector:pg18`) + pgAdmin (`dpage/pgadmin4:9`), both published on `127.0.0.1` only — the Chapter 1 environment |
+| `docker-compose.yml` | PostgreSQL 19 (`pgvector/pgvector:0.8.7-pg19`, pinned by digest) + pgAdmin (`dpage/pgadmin4:9`), both published on `127.0.0.1` only — the Chapter 1 environment |
 | `.env.example` | The compose defaults (ports, passwords, pgAdmin login). Copy to `.env` to override them |
 | `schema/` | `010-core-schema.sql` (Chapter 2, frozen once shipped) plus additive migrations, one per schema-changing chapter |
 | `seed/` | Deterministic data: `seed-core.sql` (the 40 tickets the book narrates), `seed-bulk.sql` (80k tickets for the performance chapters) |
@@ -169,7 +172,7 @@ Chapter state is a pure function of N: `reset-to-chapter.ps1 -Chapter N` (or `re
 
 ## Determinism
 
-Seeds use fixed ids, fixed timestamps (the book's "today" is `2026-01-15 09:00:00+00`), and prime-modulus arithmetic instead of `random()`, so your result grids match the book's byte for byte. The reset script pins `jit = off`, `work_mem`, and `random_page_cost` at the database level so your `EXPLAIN` output matches too, and sets `timezone = 'UTC'` there so timestamps print as they do in the book.
+Seeds use fixed ids, fixed timestamps (the book's "today" is `2026-01-15 09:00:00+00`), and prime-modulus arithmetic instead of `random()`, so your result grids match the book's byte for byte. The reset script pins `jit = off` (already the default on PostgreSQL 19; the pin matters on 17 and 18), `work_mem`, and `random_page_cost` at the database level so your `EXPLAIN` output matches too, and sets `timezone = 'UTC'` there so timestamps print as they do in the book.
 
 ## Errata & feedback
 
@@ -178,4 +181,4 @@ Spotted a listing that won't run, output that doesn't match, or a claim that's o
 ## License
 
 - The **companion code** in this repository is released under the [MIT License](./LICENSE) — use it, fork it, build on it freely, including in commercial work.
-- The **book text** is © 2026 Rachid Dahir. Published by AviSoft. All rights reserved, and distributed via [Leanpub](https://leanpub.com/thepostgresqlhandbook), Payhip, and Amazon.
+- The **book text** is © 2026, 2027 Rachid Dahir. Published by AviSoft. All rights reserved, and distributed via [Leanpub](https://leanpub.com/thepostgresqlhandbook).

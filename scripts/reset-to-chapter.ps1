@@ -38,6 +38,7 @@ $ErrorActionPreference = 'Stop'
 $psql = $env:PSQL
 if (-not $psql) {
     $candidates = @(
+        'C:\Program Files\PostgreSQL\19\bin\psql.exe',
         'C:\Program Files\PostgreSQL\18\bin\psql.exe',
         (Get-Command psql -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
     )

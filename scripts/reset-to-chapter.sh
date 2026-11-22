@@ -33,6 +33,20 @@ SEED="$REPO/seed"
 USE_DOCKER=0
 PSQL="${PSQL:-psql}"
 if ! command -v "$PSQL" >/dev/null 2>&1; then
+    # Not on PATH: try the standard install locations, PostgreSQL 19 first and
+    # 18 as a fallback (Windows under Git Bash, then the keg-only Homebrew
+    # formula on Apple Silicon and Intel).
+    for candidate in \
+        "/c/Program Files/PostgreSQL/19/bin/psql.exe" \
+        "/c/Program Files/PostgreSQL/18/bin/psql.exe" \
+        "/opt/homebrew/opt/postgresql@19/bin/psql" \
+        "/usr/local/opt/postgresql@19/bin/psql" \
+        "/opt/homebrew/opt/postgresql@18/bin/psql" \
+        "/usr/local/opt/postgresql@18/bin/psql"; do
+        if [ -x "$candidate" ]; then PSQL="$candidate"; break; fi
+    done
+fi
+if ! command -v "$PSQL" >/dev/null 2>&1; then
     if [ "$(docker inspect -f '{{.State.Running}}' lumina-db 2>/dev/null)" = "true" ]; then
         USE_DOCKER=1
     else
