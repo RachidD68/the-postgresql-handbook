@@ -19,5 +19,5 @@ CREATE INDEX
 
  gin_docs | gin_search
 ----------+------------
- 368 kB   | 11 MB
+ 368 kB   | 10 MB
 (1 row)

@@ -6,5 +6,5 @@ VACUUM
 
  n_live_tup | n_dead_tup | on_disk
 ------------+------------+---------
-     158124 |          0 | 86 MB
+      80040 |          0 | 86 MB
 (1 row)
