@@ -165,7 +165,7 @@
     "slug": "hash-join",
     "run": "exec",
     "chapterState": 16,
-    "lines": 5
+    "lines": 16
   },
   {
     "id": "16-22",
@@ -173,7 +173,7 @@
     "slug": null,
     "expect": "match",
     "chapterState": 16,
-    "lines": 11
+    "lines": 26
   },
   {
     "id": "16-23",
@@ -237,7 +237,7 @@
     "slug": null,
     "expect": "match",
     "chapterState": 16,
-    "lines": 22
+    "lines": 21
   },
   {
     "id": "16-31",

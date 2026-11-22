@@ -1,13 +1,26 @@
-                                               QUERY PLAN
---------------------------------------------------------------------------------------------------------
- Finalize GroupAggregate (actual rows=792.00 loops=1)
+BEGIN
+SET
+                                            QUERY PLAN
+--------------------------------------------------------------------------------------------------
+ HashAggregate (actual rows=792.00 loops=1)
    Group Key: c.id
-   ->  Merge Join (actual rows=792.00 loops=1)
-         Merge Cond: (t.customer_id = c.id)
-         ->  Partial GroupAggregate (actual rows=792.00 loops=1)
-               Group Key: t.customer_id
-               ->  Index Only Scan using ticket_customer_idx on ticket t (actual rows=80040.00 loops=1)
-                     Index Searches: 1
-         ->  Index Scan using customer_pkey on customer c (actual rows=812.00 loops=1)
+   ->  Hash Join (actual rows=80040.00 loops=1)
+         Hash Cond: (t.customer_id = c.id)
+         ->  Index Only Scan using ticket_customer_idx on ticket t (actual rows=80040.00 loops=1)
                Index Searches: 1
+         ->  Hash (actual rows=812.00 loops=1)
+               ->  Seq Scan on customer c (actual rows=812.00 loops=1)
 (18 rows)
+
+ROLLBACK
+                               QUERY PLAN
+-------------------------------------------------------------------------
+ Finalize GroupAggregate
+   Group Key: c.id
+   ->  Merge Join
+         Merge Cond: (t.customer_id = c.id)
+         ->  Partial GroupAggregate
+               Group Key: t.customer_id
+               ->  Index Only Scan using ticket_customer_idx on ticket t
+         ->  Index Scan using customer_pkey on customer c
+(8 rows)
