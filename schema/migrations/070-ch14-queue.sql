@@ -1,5 +1,5 @@
 -- 070-ch14-queue.sql — Chapter 14's work product, applied from Chapter 15 onward.
--- Mirrors listing 14-19 exactly (the book's listings ARE the source; this file
+-- Mirrors listing 14-21 exactly (the book's listings ARE the source; this file
 -- replays them so State(N >= 15) matches a reader who followed Ch14).
 -- job_state, not status: keeps grep-ability distinct from ticket.status in
 -- two-table listings (reserved-name discipline, see CLAUDE.md).

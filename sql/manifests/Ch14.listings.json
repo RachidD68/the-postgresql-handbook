@@ -146,13 +146,29 @@
   {
     "id": "14-19",
     "kind": "sql",
+    "slug": "upsert-race",
+    "run": "two-conn",
+    "chapterState": 14,
+    "lines": 19
+  },
+  {
+    "id": "14-20",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 14,
+    "lines": 11
+  },
+  {
+    "id": "14-21",
+    "kind": "sql",
     "slug": "the-queue-table",
     "run": "exec",
     "chapterState": 14,
     "lines": 22
   },
   {
-    "id": "14-20",
+    "id": "14-22",
     "kind": "sql",
     "slug": "the-claim-query",
     "run": "exec",
@@ -160,7 +176,7 @@
     "lines": 15
   },
   {
-    "id": "14-21",
+    "id": "14-23",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -168,7 +184,7 @@
     "lines": 8
   },
   {
-    "id": "14-22",
+    "id": "14-24",
     "kind": "sql",
     "slug": "two-workers",
     "run": "two-conn",
@@ -176,7 +192,7 @@
     "lines": 21
   },
   {
-    "id": "14-23",
+    "id": "14-25",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -184,7 +200,7 @@
     "lines": 16
   },
   {
-    "id": "14-24",
+    "id": "14-26",
     "kind": "sql",
     "slug": "complete-and-retry",
     "run": "fragment",
@@ -192,7 +208,7 @@
     "lines": 12
   },
   {
-    "id": "14-25",
+    "id": "14-27",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -200,7 +216,7 @@
     "lines": 7
   },
   {
-    "id": "14-26",
+    "id": "14-28",
     "kind": "sql",
     "slug": "advisory-lock",
     "run": "two-conn",
@@ -208,7 +224,7 @@
     "lines": 14
   },
   {
-    "id": "14-27",
+    "id": "14-29",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -216,7 +232,7 @@
     "lines": 24
   },
   {
-    "id": "14-28",
+    "id": "14-30",
     "kind": "sql",
     "slug": "deadlock",
     "run": "two-conn",
@@ -224,7 +240,7 @@
     "lines": 25
   },
   {
-    "id": "14-29",
+    "id": "14-31",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -232,7 +248,39 @@
     "lines": 16
   },
   {
-    "id": "14-30",
+    "id": "14-32",
+    "kind": "sql",
+    "slug": "lock-timeout",
+    "run": "two-conn",
+    "chapterState": 14,
+    "lines": 14
+  },
+  {
+    "id": "14-33",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 14,
+    "lines": 10
+  },
+  {
+    "id": "14-34",
+    "kind": "sql",
+    "slug": "role-timeouts",
+    "run": "exec",
+    "chapterState": 14,
+    "lines": 9
+  },
+  {
+    "id": "14-35",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 14,
+    "lines": 10
+  },
+  {
+    "id": "14-36",
     "kind": "sql",
     "slug": "optimistic-xmin",
     "run": "exec",
@@ -240,7 +288,7 @@
     "lines": 9
   },
   {
-    "id": "14-31",
+    "id": "14-37",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",

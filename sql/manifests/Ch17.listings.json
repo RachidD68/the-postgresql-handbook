@@ -133,9 +133,89 @@
   {
     "id": "17-17",
     "kind": "sql",
-    "slug": "security-definer-hardened",
+    "slug": "security-invoker-view",
     "run": "exec",
     "chapterState": 17,
     "lines": 14
+  },
+  {
+    "id": "17-18",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 17,
+    "lines": 23
+  },
+  {
+    "id": "17-19",
+    "kind": "sql",
+    "slug": "security-definer-hardened",
+    "run": "exec",
+    "chapterState": 17,
+    "lines": 16
+  },
+  {
+    "id": "17-20",
+    "kind": "sql",
+    "slug": "definer-minimal-owner",
+    "run": "exec",
+    "chapterState": 17,
+    "lines": 14
+  },
+  {
+    "id": "17-21",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 17,
+    "lines": 16
+  },
+  {
+    "id": "17-22",
+    "kind": "sql",
+    "slug": "predefined-read-all",
+    "run": "exec",
+    "chapterState": 17,
+    "lines": 8
+  },
+  {
+    "id": "17-23",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 17,
+    "lines": 15
+  },
+  {
+    "id": "17-24",
+    "kind": "sql",
+    "slug": "offboard-role",
+    "run": "exec",
+    "chapterState": 17,
+    "lines": 14
+  },
+  {
+    "id": "17-25",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 17,
+    "lines": 16
+  },
+  {
+    "id": "17-26",
+    "kind": "sql",
+    "slug": "powerful-roles-audit",
+    "run": "exec",
+    "chapterState": 17,
+    "lines": 4
+  },
+  {
+    "id": "17-27",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 17,
+    "lines": 4
   }
 ]

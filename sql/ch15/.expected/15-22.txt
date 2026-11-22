@@ -1,0 +1,7 @@
+CREATE INDEX
+ jsonb_ops | path_ops
+-----------+----------
+ 368 kB    | 288 kB
+(1 row)
+
+DROP INDEX

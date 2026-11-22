@@ -155,10 +155,10 @@
   {
     "id": "08-20",
     "kind": "sql",
-    "slug": "day-buckets-two-zones",
+    "slug": "date-bin-fortnights",
     "run": "exec",
     "chapterState": 8,
-    "lines": 17
+    "lines": 6
   },
   {
     "id": "08-21",
@@ -166,42 +166,10 @@
     "slug": null,
     "expect": "match",
     "chapterState": 8,
-    "lines": 18
-  },
-  {
-    "id": "08-22",
-    "kind": "sql",
-    "slug": "day-buckets-named-zone",
-    "run": "exec",
-    "chapterState": 8,
-    "lines": 7
-  },
-  {
-    "id": "08-23",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "match",
-    "chapterState": 8,
-    "lines": 7
-  },
-  {
-    "id": "08-24",
-    "kind": "sql",
-    "slug": "date-bin-fortnights",
-    "run": "exec",
-    "chapterState": 8,
-    "lines": 6
-  },
-  {
-    "id": "08-25",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "match",
-    "chapterState": 8,
     "lines": 9
   },
   {
-    "id": "08-26",
+    "id": "08-22",
     "kind": "sql",
     "slug": "grouping-sets",
     "run": "exec",
@@ -209,7 +177,7 @@
     "lines": 5
   },
   {
-    "id": "08-27",
+    "id": "08-23",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -217,7 +185,7 @@
     "lines": 11
   },
   {
-    "id": "08-28",
+    "id": "08-24",
     "kind": "sql",
     "slug": "rollup-labeled",
     "run": "exec",
@@ -225,7 +193,7 @@
     "lines": 7
   },
   {
-    "id": "08-29",
+    "id": "08-25",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -233,12 +201,44 @@
     "lines": 7
   },
   {
-    "id": "08-30",
+    "id": "08-26",
     "kind": "sql",
     "slug": "median-vs-average",
     "run": "exec",
     "chapterState": 8,
     "lines": 11
+  },
+  {
+    "id": "08-27",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 8,
+    "lines": 6
+  },
+  {
+    "id": "08-28",
+    "kind": "sql",
+    "slug": "dashboard-agent-weeks",
+    "run": "exec",
+    "chapterState": 8,
+    "lines": 8
+  },
+  {
+    "id": "08-29",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 8,
+    "lines": 18
+  },
+  {
+    "id": "08-30",
+    "kind": "sql",
+    "slug": "dashboard-resolution",
+    "run": "exec",
+    "chapterState": 8,
+    "lines": 10
   },
   {
     "id": "08-31",
@@ -251,10 +251,10 @@
   {
     "id": "08-32",
     "kind": "sql",
-    "slug": "mode-per-team",
+    "slug": "dashboard-sla-breaches",
     "run": "exec",
     "chapterState": 8,
-    "lines": 7
+    "lines": 11
   },
   {
     "id": "08-33",
@@ -262,58 +262,10 @@
     "slug": null,
     "expect": "match",
     "chapterState": 8,
-    "lines": 6
-  },
-  {
-    "id": "08-34",
-    "kind": "sql",
-    "slug": "dashboard-agent-weeks",
-    "run": "exec",
-    "chapterState": 8,
-    "lines": 8
-  },
-  {
-    "id": "08-35",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "match",
-    "chapterState": 8,
-    "lines": 18
-  },
-  {
-    "id": "08-36",
-    "kind": "sql",
-    "slug": "dashboard-resolution",
-    "run": "exec",
-    "chapterState": 8,
-    "lines": 10
-  },
-  {
-    "id": "08-37",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "match",
-    "chapterState": 8,
-    "lines": 6
-  },
-  {
-    "id": "08-38",
-    "kind": "sql",
-    "slug": "dashboard-sla-breaches",
-    "run": "exec",
-    "chapterState": 8,
-    "lines": 11
-  },
-  {
-    "id": "08-39",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "match",
-    "chapterState": 8,
     "lines": 7
   },
   {
-    "id": "08-40",
+    "id": "08-34",
     "kind": "sql",
     "slug": "any-value-promise",
     "run": "exec",
@@ -321,7 +273,7 @@
     "lines": 7
   },
   {
-    "id": "08-41",
+    "id": "08-35",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",

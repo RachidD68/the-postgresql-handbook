@@ -4,7 +4,7 @@
 CREATE INDEX ticket_subject_lower_idx ON ticket (lower(subject));
 
 EXPLAIN (COSTS OFF)
-SELECT count(*) FROM ticket WHERE lower(subject) = 'invoice question';
+SELECT count(*) FROM ticket WHERE lower(subject) = 'feature question — case 9369';
 
 EXPLAIN (COSTS OFF)
-SELECT count(*) FROM ticket WHERE subject = 'Invoice question';
+SELECT count(*) FROM ticket WHERE subject = 'Feature question — case 9369';

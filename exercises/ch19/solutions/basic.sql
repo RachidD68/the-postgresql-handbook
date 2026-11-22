@@ -1,7 +1,7 @@
 -- Solution to Exercise 19.1 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 19,
 --              then sql/ch19/19-01, 19-02, 19-03, and the 2026_03 partition
---              from listing 19-13 (the chapter's own partitioning work).
+--              from listing 19-15 (the chapter's own partitioning work).
 
 -- Both bounds: the question is fully covered by one declared partition.
 EXPLAIN (COSTS OFF)

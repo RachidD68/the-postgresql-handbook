@@ -1,0 +1,16 @@
+BEGIN
+CREATE FUNCTION
+CREATE INDEX
+SET
+SET
+ from_index
+------------
+          2
+(1 row)
+
+ computed_now
+--------------
+            1
+(1 row)
+
+ROLLBACK

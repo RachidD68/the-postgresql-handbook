@@ -4,7 +4,7 @@
    ->  Seq Scan on ticket (actual rows=6670.00 loops=1)
          Filter: (subject ~~* '%export%'::text)
          Rows Removed by Filter: 73370
-(8 rows)
+(4 rows)
 
 CREATE INDEX
                                      QUERY PLAN
@@ -16,6 +16,6 @@ CREATE INDEX
          ->  Bitmap Index Scan on ticket_subject_trgm (actual rows=6670.00 loops=1)
                Index Cond: (subject ~~* '%export%'::text)
                Index Searches: 1
-(12 rows)
+(7 rows)
 
 DROP INDEX

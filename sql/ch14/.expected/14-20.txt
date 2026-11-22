@@ -1,0 +1,11 @@
+A| BEGIN
+A| INSERT 0 1
+B| (now waiting -- this terminal just hangs)
+A| COMMIT
+B| INSERT 0 1
+A|  name |  description
+A| ------+----------------
+A|  vip  | from session B
+A| (1 row)
+A|
+A| DELETE 1

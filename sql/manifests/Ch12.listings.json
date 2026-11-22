@@ -198,5 +198,53 @@
     "expect": "match",
     "chapterState": 12,
     "lines": 5
+  },
+  {
+    "id": "12-26",
+    "kind": "sql",
+    "slug": "unaccent-configuration",
+    "run": "fragment",
+    "chapterState": 12,
+    "lines": 9
+  },
+  {
+    "id": "12-27",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 12,
+    "lines": 7
+  },
+  {
+    "id": "12-28",
+    "kind": "sql",
+    "slug": "prefix-match",
+    "run": "exec",
+    "chapterState": 12,
+    "lines": 4
+  },
+  {
+    "id": "12-29",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 12,
+    "lines": 9
+  },
+  {
+    "id": "12-30",
+    "kind": "sql",
+    "slug": "trigram-distance-order",
+    "run": "exec",
+    "chapterState": 12,
+    "lines": 5
+  },
+  {
+    "id": "12-31",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 12,
+    "lines": 6
   }
 ]

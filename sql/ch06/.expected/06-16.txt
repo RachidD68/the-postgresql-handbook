@@ -1,6 +1,6 @@
-BEGIN
-CREATE TABLE
-INSERT 0 2
-ERROR:  could not create unique index "sla_target_strict_key"
-DETAIL:  Key (team_id, priority)=(null, urgent) is duplicated.
-ROLLBACK
+ reference | priority
+-----------+----------
+ LUM-1031  | urgent
+(1 row)
+
+INSERT 0 1

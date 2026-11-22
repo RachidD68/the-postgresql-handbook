@@ -1,4 +1,10 @@
-    physical_table    | count
-----------------------+-------
- ticket_event_2025_12 | 83284
-(1 row)
+BEGIN
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+SET
+DEBUG:  verifying table "ticket_event_flat"
+ALTER TABLE
+DEBUG:  partition constraint for table "ticket_event_flat" is implied by existing constraints
+ALTER TABLE
+ROLLBACK

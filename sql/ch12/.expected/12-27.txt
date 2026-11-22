@@ -1,0 +1,7 @@
+CREATE EXTENSION
+CREATE TEXT SEARCH CONFIGURATION
+ALTER TEXT SEARCH CONFIGURATION
+                   plain                    |                   tuned
+--------------------------------------------+-------------------------------------------
+ 'crash':3 'export':2 'résumé':1 'zürich':5 | 'crash':3 'export':2 'resum':1 'zurich':5
+(1 row)

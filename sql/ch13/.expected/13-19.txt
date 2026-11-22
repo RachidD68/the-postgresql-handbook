@@ -1,0 +1,6 @@
+ALTER FUNCTION
+        proname        | provolatile
+-----------------------+-------------
+ fn_resolution_summary | v
+ fn_ticket_age         | s
+(2 rows)

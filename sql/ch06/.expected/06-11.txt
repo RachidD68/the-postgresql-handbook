@@ -1,7 +1,5 @@
-INSERT 0 1
-INSERT 0 1
 DELETE 1
- surviving_comments
---------------------
-                  0
+ back_in_the_queue
+-------------------
+                 8
 (1 row)

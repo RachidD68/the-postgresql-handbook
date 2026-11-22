@@ -1,5 +1,6 @@
-UPDATE 1
- reference | real_status | shadow_status
------------+-------------+---------------
- LUM-1001  | resolved    | resolvd
-(1 row)
+ reference | as_text | as_jsonb  | version | has_po
+-----------+---------+-----------+---------+--------
+ LUM-1001  |         |           |         | t
+ LUM-1004  | iOS     | "iOS"     |    19.2 | t
+ LUM-1033  | Android | "Android" |      17 | f
+(3 rows)

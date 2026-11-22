@@ -1,0 +1,15 @@
+BEGIN
+CREATE ROLE
+GRANT ROLE
+SET
+ customers
+-----------
+       812
+(1 row)
+
+ tickets
+---------
+       0
+(1 row)
+
+ROLLBACK

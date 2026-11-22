@@ -1,0 +1,4 @@
+ rolname  | rolsuper | rolbypassrls | rolcreaterole
+----------+----------+--------------+---------------
+ postgres | t        | t            | t
+(1 row)

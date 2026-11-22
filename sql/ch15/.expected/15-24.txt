@@ -1,11 +1,8 @@
-       never_scanned
----------------------------
- ticket_assigned_agent_idx
- ticket_custom_fields_gin
- ticket_customer_idx
- ticket_open_created_idx
- ticket_search_idx
- ticket_subject_lower_idx
- ticket_team_idx
- ticket_workload_idx
-(8 rows)
+CREATE INDEX
+CREATE INDEX
+ brin  | btree
+-------+-------
+ 24 kB | 11 MB
+(1 row)
+
+DROP INDEX

@@ -211,13 +211,45 @@
   {
     "id": "11-27",
     "kind": "sql",
+    "slug": "sql-json-query-functions",
+    "run": "exec",
+    "chapterState": 11,
+    "lines": 8
+  },
+  {
+    "id": "11-28",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 11,
+    "lines": 6
+  },
+  {
+    "id": "11-29",
+    "kind": "sql",
+    "slug": "json-table-shred",
+    "run": "exec",
+    "chapterState": 11,
+    "lines": 13
+  },
+  {
+    "id": "11-30",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 11,
+    "lines": 7
+  },
+  {
+    "id": "11-31",
+    "kind": "sql",
     "slug": "schema-avoidance",
     "run": "fragment",
     "chapterState": 11,
     "lines": 9
   },
   {
-    "id": "11-28",
+    "id": "11-32",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",

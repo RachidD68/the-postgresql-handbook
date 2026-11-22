@@ -50,5 +50,85 @@ services:
       db:
         condition: service_healthy
 
+  # ── Chapter 20: two optional services ──────────────────────────────────────
+  # Both sit behind a profile, so a plain `docker compose up -d` never starts
+  # them. Ask for one by name when the chapter gets there:
+  #
+  #   docker compose --profile replica up -d    # streaming standby, port 5434
+  #   docker compose --profile pooler  up -d    # PgBouncer, port 6432
+
+  # A hot standby of `db`. On its first start it copies the primary with
+  # pg_basebackup, which also creates the replication slot standby_a and writes
+  # standby.signal and primary_conninfo (-R). It retries until the primary lets
+  # it in, so add Chapter 20's pg_hba.conf line for replication first. To keep
+  # the lab short it replicates as postgres; a production standby connects as a
+  # dedicated role that has the REPLICATION attribute and nothing else.
+  #
+  # tools/ch20-failover-drill.ps1 runs the chapter's failover on this pair.
+  #
+  # Removing the standby for good takes three steps, because the slot outlives
+  # the container and makes the primary keep WAL for a standby that is gone:
+  #
+  #   docker compose rm -sf replica
+  #   docker volume rm lumina-replica-data
+  #   docker compose exec db psql -U postgres -c "SELECT pg_drop_replication_slot('standby_a')"
+  replica:
+    profiles: ["replica"]
+    image: pgvector/pgvector:0.8.7-pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
+    container_name: lumina-replica
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-lumina}
+    ports:
+      - "127.0.0.1:${REPLICA_PORT:-5434}:5432"
+    volumes:
+      - lumina-replica-data:/var/lib/postgresql
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          # A slot left behind by an earlier standby would make -C fail.
+          drop="SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots
+                WHERE slot_name = 'standby_a' AND NOT active"
+          until psql -h db -U postgres -d postgres -qAtc "$$drop" &&
+                gosu postgres pg_basebackup -h db -U postgres -D "$$PGDATA" \
+                    -R -X stream -C -S standby_a --checkpoint=fast; do
+            echo "replica: the primary refused the copy. Is the pg_hba.conf line for replication in place? Retrying in 5 s."
+            rm -rf "$$PGDATA"
+            sleep 5
+          done
+        fi
+        exec docker-entrypoint.sh postgres \
+          -c shared_buffers=512MB \
+          -c effective_cache_size=2GB \
+          -c max_parallel_workers_per_gather=2 \
+          -c shared_preload_libraries=pg_stat_statements \
+          -c wal_level=logical
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # PgBouncer in transaction mode, configured by config/pgbouncer.ini. The
+  # password in config/pgbouncer-userlist.txt must match POSTGRES_PASSWORD.
+  pooler:
+    profiles: ["pooler"]
+    image: edoburu/pgbouncer:v1.26.1-p0@sha256:488422e38cff912895d0d65d8963fcd306e6ac589a724398b6eb8e294e94d624
+    container_name: lumina-pooler
+    ports:
+      - "127.0.0.1:${POOLER_PORT:-6432}:6432"
+    volumes:
+      - ./config/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./config/pgbouncer-userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   lumina-data:
+  lumina-replica-data:
+    name: lumina-replica-data

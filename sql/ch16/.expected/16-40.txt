@@ -8,7 +8,7 @@
            ->  Index Only Scan using event_ticket_idx on ticket_event (actual rows=7.00 loops=100)
                  Index Cond: (ticket_id = t.id)
                  Index Searches: 100
-(14 rows)
+(9 rows)
 
                                           QUERY PLAN
 ----------------------------------------------------------------------------------------------
@@ -21,4 +21,4 @@
          ->  Index Scan using event_ticket_idx on ticket_event e (actual rows=7.00 loops=100)
                Index Cond: (ticket_id = t.id)
                Index Searches: 100
-(16 rows)
+(10 rows)

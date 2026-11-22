@@ -1,0 +1,7 @@
+   invalid_index
+--------------------
+ ticket_one_open_uq
+(1 row)
+
+DROP INDEX
+REINDEX

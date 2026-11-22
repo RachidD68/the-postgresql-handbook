@@ -1,0 +1,17 @@
+BEGIN
+                 QUERY PLAN
+--------------------------------------------
+ Index Scan using ticket_team_idx on ticket
+   Index Cond: (team_id = 3)
+(2 rows)
+
+SET
+                 QUERY PLAN
+--------------------------------------------
+ Bitmap Heap Scan on ticket
+   Recheck Cond: (team_id = 3)
+   ->  Bitmap Index Scan on ticket_team_idx
+         Index Cond: (team_id = 3)
+(4 rows)
+
+ROLLBACK

@@ -1,0 +1,15 @@
+    backend_type     |  context  | reads | writes | extends
+---------------------+-----------+-------+--------+---------
+ autovacuum launcher | normal    |     1 |      0 |       0
+ autovacuum worker   | normal    |   151 |      0 |      65
+ autovacuum worker   | vacuum    |    43 |      0 |       0
+ background worker   | normal    |   809 |      0 |      46
+ background writer   | normal    |       |    181 |
+ checkpointer        | normal    |       |  24115 |
+ client backend      | bulkread  |   216 |      0 |
+ client backend      | bulkwrite |     0 |  17280 |     462
+ client backend      | normal    |  2768 |      0 |   64902
+ client backend      | vacuum    |     2 |      0 |       0
+ standalone backend  | normal    |   471 |   1034 |     600
+ standalone backend  | vacuum    |     9 |      0 |       0
+(12 rows)

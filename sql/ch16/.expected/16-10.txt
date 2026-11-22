@@ -9,6 +9,6 @@ BEGIN
                Index Cond: ((assigned_agent_id = 105) AND (status = 'open'::text))
                Index Searches: 1
  Trigger ticket_touch_updated_at: calls=150
-(13 rows)
+(8 rows)
 
 ROLLBACK

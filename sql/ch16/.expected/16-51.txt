@@ -1,0 +1,11 @@
+                                     QUERY PLAN
+------------------------------------------------------------------------------------
+ Finalize Aggregate (actual rows=1.00 loops=1)
+   ->  Gather (actual rows=3.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Partial Aggregate (actual rows=1.00 loops=3)
+               ->  Parallel Seq Scan on ticket_event (actual rows=40781.00 loops=3)
+                     Filter: (event_kind = 'status_changed'::text)
+                     Rows Removed by Filter: 133073
+(8 rows)

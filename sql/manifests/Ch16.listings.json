@@ -358,5 +358,69 @@
     "expect": "illustrative",
     "chapterState": 16,
     "lines": 3
+  },
+  {
+    "id": "16-46",
+    "kind": "sql",
+    "slug": "work-mem-sort-spill",
+    "run": "exec",
+    "chapterState": 16,
+    "lines": 8
+  },
+  {
+    "id": "16-47",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 16,
+    "lines": 19
+  },
+  {
+    "id": "16-48",
+    "kind": "sql",
+    "slug": "random-page-cost",
+    "run": "exec",
+    "chapterState": 16,
+    "lines": 6
+  },
+  {
+    "id": "16-49",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 16,
+    "lines": 17
+  },
+  {
+    "id": "16-50",
+    "kind": "sql",
+    "slug": "parallel-gather",
+    "run": "exec",
+    "chapterState": 16,
+    "lines": 2
+  },
+  {
+    "id": "16-51",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 16,
+    "lines": 11
+  },
+  {
+    "id": "16-52",
+    "kind": "sql",
+    "slug": "generic-plan",
+    "run": "exec",
+    "chapterState": 16,
+    "lines": 14
+  },
+  {
+    "id": "16-53",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 16,
+    "lines": 21
   }
 ]

@@ -11,4 +11,4 @@
                        ->  Bitmap Index Scan on ticket_workload_idx (actual rows=2644.27 loops=30)
                              Index Cond: (assigned_agent_id = a.id)
                              Index Searches: 30
-(19 rows)
+(12 rows)

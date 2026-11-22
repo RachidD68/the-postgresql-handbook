@@ -1,7 +1,16 @@
-UPDATE 1
-UPDATE 1
- id | job_state | attempts
-----+-----------+----------
-  1 | done      |        0
-  2 | queued    |        1
-(2 rows)
+A| BEGIN
+A|  id
+A| ----
+A|   6
+A|   7
+A| (2 rows)
+A|
+B| BEGIN
+B|  id
+B| ----
+B|   8
+B|   9
+B| (2 rows)
+B|
+A| ROLLBACK
+B| ROLLBACK

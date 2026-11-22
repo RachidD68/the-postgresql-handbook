@@ -1,6 +1,6 @@
 -- Solution to Exercise 6.2 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 6,
---              then sql/ch06/06-07 and 06-08 (the chapter's own FK battery).
+--              then sql/ch06/06-05 and 06-06 (the chapter's own FK battery).
 
 -- Defense of the shipped pairing:
 --   CASCADE toward ticket: a tag-link describes a ticket; when the ticket

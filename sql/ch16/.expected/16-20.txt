@@ -7,4 +7,4 @@
    ->  Index Scan using ticket_customer_idx on ticket t (actual rows=100.00 loops=1)
          Index Cond: (customer_id = 507)
          Index Searches: 1
-(12 rows)
+(7 rows)

@@ -1,0 +1,20 @@
+SELECT 80040
+SELECT 80040
+SELECT 80040
+CREATE INDEX
+UPDATE 8004
+UPDATE 8004
+UPDATE 8004
+ pg_stat_force_next_flush
+--------------------------
+
+(1 row)
+
+   relname   | n_tup_upd | n_tup_hot_upd
+-------------+-----------+---------------
+ hot_indexed |      8004 |             0
+ hot_packed  |      8004 |             4
+ hot_roomy   |      8004 |          8004
+(3 rows)
+
+DROP TABLE

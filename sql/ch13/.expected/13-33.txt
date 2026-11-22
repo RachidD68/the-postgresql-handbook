@@ -1,0 +1,12 @@
+BEGIN
+CREATE FUNCTION
+CREATE TRIGGER
+UPDATE 17
+  was   | events
+--------+--------
+ high   |      3
+ normal |      5
+ urgent |      3
+(3 rows)
+
+ROLLBACK

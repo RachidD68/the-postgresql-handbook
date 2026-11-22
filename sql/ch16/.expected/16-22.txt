@@ -10,7 +10,7 @@ SET
                Index Searches: 1
          ->  Hash (actual rows=812.00 loops=1)
                ->  Seq Scan on customer c (actual rows=812.00 loops=1)
-(18 rows)
+(11 rows)
 
 ROLLBACK
                                QUERY PLAN

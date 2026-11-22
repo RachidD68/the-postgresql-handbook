@@ -1,6 +1,6 @@
 -- Solution to Exercise 14.3 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 14,
---              then sql/ch14/14-19-the-queue-table.sql (the chapter's queue).
+--              then sql/ch14/14-21-the-queue-table.sql (the chapter's queue).
 
 -- CLAIM: its own transaction, committed before any work happens.
 BEGIN;

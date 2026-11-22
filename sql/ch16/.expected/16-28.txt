@@ -11,7 +11,7 @@
                ->  Bitmap Index Scan on ticket_team_idx (actual rows=24012.00 loops=1)
                      Index Cond: (team_id = 1)
                      Index Searches: 1
-(18 rows)
+(11 rows)
 
 CREATE STATISTICS
 ANALYZE
@@ -28,7 +28,7 @@ ANALYZE
                ->  Bitmap Index Scan on ticket_team_idx (actual rows=24012.00 loops=1)
                      Index Cond: (team_id = 1)
                      Index Searches: 1
-(18 rows)
+(11 rows)
 
 DROP STATISTICS
 ANALYZE

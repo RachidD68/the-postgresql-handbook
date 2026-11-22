@@ -1,0 +1,10 @@
+A| BEGIN
+A|  open_tickets
+A| --------------
+A|             7
+A| (1 row)
+A|
+B| ERROR:  55P03: canceling statement due to lock timeout
+B| CONTEXT:  waiting for AccessExclusiveLock on relation 23288 of database 22540
+B| ROLLBACK
+A| COMMIT

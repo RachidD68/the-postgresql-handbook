@@ -1,6 +1,6 @@
 [
   {
-    "id": "20-02",
+    "id": "20-03",
     "kind": "sql",
     "slug": "replication-lag-query",
     "run": "exec",
@@ -8,15 +8,55 @@
     "lines": 3
   },
   {
-    "id": "20-03",
+    "id": "20-04",
     "kind": "psql-output",
     "slug": null,
-    "expect": "match",
+    "expect": "illustrative",
+    "chapterState": 20,
+    "lines": 4
+  },
+  {
+    "id": "20-05",
+    "kind": "sql",
+    "slug": "wait-for-lsn",
+    "run": "none",
+    "chapterState": 20,
+    "lines": 5
+  },
+  {
+    "id": "20-06",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 20,
+    "lines": 2
+  },
+  {
+    "id": "20-07",
+    "kind": "sql",
+    "slug": "promote-standby",
+    "run": "none",
     "chapterState": 20,
     "lines": 3
   },
   {
-    "id": "20-04",
+    "id": "20-08",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 20,
+    "lines": 9
+  },
+  {
+    "id": "20-10",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 20,
+    "lines": 4
+  },
+  {
+    "id": "20-11",
     "kind": "sql",
     "slug": "create-publication",
     "run": "exec",
@@ -24,7 +64,7 @@
     "lines": 1
   },
   {
-    "id": "20-05",
+    "id": "20-12",
     "kind": "sql",
     "slug": "replica-prep",
     "run": "none",
@@ -32,7 +72,7 @@
     "lines": 7
   },
   {
-    "id": "20-06",
+    "id": "20-13",
     "kind": "sql",
     "slug": "create-subscription",
     "run": "none",
@@ -40,7 +80,7 @@
     "lines": 16
   },
   {
-    "id": "20-07",
+    "id": "20-14",
     "kind": "sql",
     "slug": "row-filtered-publication",
     "run": "exec",
@@ -48,7 +88,15 @@
     "lines": 4
   },
   {
-    "id": "20-08",
+    "id": "20-15",
+    "kind": "sql",
+    "slug": "sequence-sync",
+    "run": "none",
+    "chapterState": 20,
+    "lines": 4
+  },
+  {
+    "id": "20-16",
     "kind": "psql-output",
     "slug": null,
     "expect": "illustrative",

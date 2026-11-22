@@ -7,4 +7,4 @@
                Index Searches: 1
          ->  Index Scan using event_ticket_idx on ticket_event e (actual rows=10.00 loops=1)
                Index Searches: 1
-(14 rows)
+(8 rows)

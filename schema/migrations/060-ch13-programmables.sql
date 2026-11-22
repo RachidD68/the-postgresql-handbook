@@ -1,5 +1,5 @@
 -- 060-ch13-programmables.sql — Chapter 13's work product, applied from Chapter 14 onward.
--- Mirrors listings 13-01, 13-04, 13-08, 13-12, 13-13, 13-21, and 13-24 (the book's
+-- Mirrors listings 13-01, 13-04, 13-08, 13-12, 13-13, 13-18, 13-26, and 13-29 (the book's
 -- listings ARE the source; this file replays them so State(N >= 14) matches a
 -- reader who followed Ch13). Not shipped: the archive procedure and its scratch
 -- tables (self-cleaning in-chapter), fn_resolution_summary, and the
@@ -53,6 +53,10 @@ AS $$
     FROM lumina.ticket
     WHERE id = t_id;
 $$;
+
+-- Listing 13-18 relabels it: it reads a table and its default reads the clock,
+-- so STABLE is the honest promise.
+ALTER FUNCTION lumina.fn_ticket_age(bigint, timestamptz) STABLE;
 
 -- ── updated_at + touch trigger ─────────────────────────────────────
 -- Nullable on purpose: NULL means "never modified since the column arrived,"

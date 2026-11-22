@@ -1,6 +1,0 @@
- reference | priority
------------+----------
- LUM-1031  | urgent
-(1 row)
-
-INSERT 0 1

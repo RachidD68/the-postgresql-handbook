@@ -7,7 +7,7 @@
    ->  Seq Scan on ticket t (actual rows=80040.00 loops=1)
    ->  Hash (actual rows=812.00 loops=1)
          ->  Seq Scan on customer c (actual rows=812.00 loops=1)
-(14 rows)
+(8 rows)
 
                                             QUERY PLAN
 ---------------------------------------------------------------------------------------------------
@@ -24,4 +24,4 @@
                ->  Index Scan using ticket_customer_idx on ticket t_1 (actual rows=100.00 loops=1)
                      Index Cond: (customer_id = c.id)
                      Index Searches: 1
-(23 rows)
+(15 rows)

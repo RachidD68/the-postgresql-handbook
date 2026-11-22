@@ -1,0 +1,9 @@
+ reference |                subject
+-----------+----------------------------------------
+ LUM-1001  | API returns 429 for batch export
+ LUM-1013  | Trial expired before we finished setup
+ LUM-1014  | Exported PDF is blank on second page
+ LUM-1015  | Updating card details fails with 402
+ LUM-1022  | Password reset link expired instantly
+ LUM-1031  | Data export stuck at 90 percent
+(6 rows)

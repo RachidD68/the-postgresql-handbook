@@ -12,7 +12,7 @@ CREATE PUBLICATION lumina_pub FOR TABLE lumina.ticket;
 -- Publisher and subscriber share ONE cluster here, so the slot is created
 -- first and the subscription below uses create_slot = false. A plain
 -- CREATE SUBSCRIPTION would wait on its own transaction and never return
--- (the warning after listing 20.6).
+-- (the warning after listing 20.13).
 SELECT pg_create_logical_replication_slot('lumina_sub', 'pgoutput');
 
 CREATE DATABASE lumina_replica;

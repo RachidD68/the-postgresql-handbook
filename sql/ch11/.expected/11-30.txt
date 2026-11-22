@@ -1,0 +1,7 @@
+ line |   ref    | minutes |   tag
+------+----------+---------+---------
+    1 | LUM-1004 |      25 | billing
+    1 | LUM-1004 |      25 | mobile
+    2 | LUM-1033 |      40 | mobile
+    3 | LUM-1036 |         |
+(4 rows)

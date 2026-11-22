@@ -3,7 +3,7 @@
 -- Requires wal_level = logical. Run with:
 --   psql -d lumina -f exercises/ch20/solutions/challenge.sql
 
--- Publisher side: the row-filtered publication (listing 20.7's shape).
+-- Publisher side: the row-filtered publication (listing 20.14's shape).
 CREATE PUBLICATION open_board FOR TABLE ticket
     WHERE (status = 'open');
 
@@ -18,9 +18,9 @@ SELECT count(*) AS publisher_open FROM ticket WHERE status = 'open';
 -- create_slot = false.
 SELECT pg_create_logical_replication_slot('open_sub', 'pgoutput');
 
--- Listing 20.5 may have already created this while you followed the
+-- Listing 20.12 may have already created this while you followed the
 -- chapter; drop it first so the exercise runs from either starting point.
--- (If lumina_sub from listing 20.6 is still subscribed there, drop it
+-- (If lumina_sub from listing 20.13 is still subscribed there, drop it
 -- before running this file: \c lumina_replica, DROP SUBSCRIPTION lumina_sub.
 -- A database that holds a subscription cannot be dropped. The chapter's
 -- route keeps the database instead: TRUNCATE lumina.ticket CASCADE.)

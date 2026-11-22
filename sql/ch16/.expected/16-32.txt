@@ -3,4 +3,4 @@
  Limit (actual rows=20.00 loops=1)
    ->  Index Scan using ticket_pkey on ticket (actual rows=60020.00 loops=1)
          Index Searches: 1
-(7 rows)
+(3 rows)

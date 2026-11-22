@@ -1,11 +1,6 @@
-       team        | priority | tickets
--------------------+----------+---------
- Billing           |          |      12
- Onboarding        |          |       7
- Technical Support |          |      21
-                   | low      |      10
-                   | normal   |      15
-                   | high     |      10
-                   | urgent   |       5
-                   |          |      40
-(8 rows)
+       team        | resolved | avg_minutes | median_cont | median_disc
+-------------------+----------+-------------+-------------+-------------
+ Billing           |        7 |        2002 |        1410 |        1410
+ Onboarding        |        6 |        1419 |       671.5 |         185
+ Technical Support |       13 |        3693 |        4213 |        4213
+(3 rows)

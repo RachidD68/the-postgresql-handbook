@@ -1,7 +1,0 @@
- priority | promised | tickets
-----------+----------+---------
- urgent   |       30 |       5
- high     |       60 |      10
- normal   |      240 |      15
- low      |      480 |      10
-(4 rows)

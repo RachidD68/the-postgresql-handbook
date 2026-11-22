@@ -11,4 +11,4 @@
                      ->  Seq Scan on ticket t (actual rows=80040.00 loops=1)
                      ->  Hash (actual rows=30.00 loops=1)
                            ->  Seq Scan on agent a (actual rows=30.00 loops=1)
-(24 rows)
+(15 rows)

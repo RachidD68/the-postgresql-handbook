@@ -3,7 +3,7 @@
 -- Requires: scripts/reset-to-chapter.ps1 -Chapter 16
 BEGIN;
 
-EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+EXPLAIN (ANALYZE, BUFFERS OFF, COSTS OFF, TIMING OFF, SUMMARY OFF)
 UPDATE ticket SET priority = 'high'
 WHERE assigned_agent_id = 105 AND status = 'open';
 

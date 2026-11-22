@@ -1,0 +1,9 @@
+REPACK
+ on_disk
+---------
+ 43 MB
+(1 row)
+
+ALTER TABLE
+REPACK
+DROP TABLE

@@ -1,5 +1,13 @@
-CREATE COLLATION
- plain_text | with_collation | with_citext
-------------+----------------+-------------
- f          | t              | t
+SET
+       created_at
+------------------------
+ 2026-01-12 16:51:00+09
 (1 row)
+
+SET
+       created_at
+------------------------
+ 2026-01-12 02:51:00-05
+(1 row)
+
+RESET

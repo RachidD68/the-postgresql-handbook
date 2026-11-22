@@ -1,0 +1,6 @@
+   full_name   | distance
+---------------+----------
+ Fiona O'Brien |     0.89
+ Tom Okafor    |     0.94
+ Omar Haddad   |     0.94
+(3 rows)

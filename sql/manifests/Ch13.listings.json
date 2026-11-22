@@ -139,45 +139,13 @@
   {
     "id": "13-18",
     "kind": "sql",
-    "slug": "archive-procedure",
+    "slug": "alter-function-stable",
     "run": "exec",
     "chapterState": 13,
-    "lines": 27
+    "lines": 6
   },
   {
     "id": "13-19",
-    "kind": "sql",
-    "slug": "call-and-cleanup",
-    "run": "exec",
-    "chapterState": 13,
-    "lines": 8
-  },
-  {
-    "id": "13-20",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "match",
-    "chapterState": 13,
-    "lines": 12
-  },
-  {
-    "id": "13-21",
-    "kind": "sql",
-    "slug": "touch-trigger",
-    "run": "exec",
-    "chapterState": 13,
-    "lines": 17
-  },
-  {
-    "id": "13-22",
-    "kind": "sql",
-    "slug": "touch-proof",
-    "run": "fragment",
-    "chapterState": 13,
-    "lines": 8
-  },
-  {
-    "id": "13-23",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -185,7 +153,80 @@
     "lines": 6
   },
   {
+    "id": "13-20",
+    "kind": "sql",
+    "slug": "index-needs-immutable",
+    "run": "skip",
+    "expectError": "42P17",
+    "chapterState": 13,
+    "lines": 1
+  },
+  {
+    "id": "13-21",
+    "kind": "sql",
+    "slug": "immutable-mislabel",
+    "run": "exec",
+    "chapterState": 13,
+    "lines": 22
+  },
+  {
+    "id": "13-22",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 13,
+    "lines": 16
+  },
+  {
+    "id": "13-23",
+    "kind": "sql",
+    "slug": "archive-procedure",
+    "run": "exec",
+    "chapterState": 13,
+    "lines": 27
+  },
+  {
     "id": "13-24",
+    "kind": "sql",
+    "slug": "call-and-cleanup",
+    "run": "exec",
+    "chapterState": 13,
+    "lines": 8
+  },
+  {
+    "id": "13-25",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 13,
+    "lines": 12
+  },
+  {
+    "id": "13-26",
+    "kind": "sql",
+    "slug": "touch-trigger",
+    "run": "exec",
+    "chapterState": 13,
+    "lines": 17
+  },
+  {
+    "id": "13-27",
+    "kind": "sql",
+    "slug": "touch-proof",
+    "run": "fragment",
+    "chapterState": 13,
+    "lines": 8
+  },
+  {
+    "id": "13-28",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 13,
+    "lines": 6
+  },
+  {
+    "id": "13-29",
     "kind": "sql",
     "slug": "audit-trigger",
     "run": "exec",
@@ -193,7 +234,7 @@
     "lines": 18
   },
   {
-    "id": "13-25",
+    "id": "13-30",
     "kind": "sql",
     "slug": "audit-proof",
     "run": "fragment",
@@ -201,11 +242,27 @@
     "lines": 8
   },
   {
-    "id": "13-26",
+    "id": "13-31",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
     "chapterState": 13,
     "lines": 5
+  },
+  {
+    "id": "13-32",
+    "kind": "sql",
+    "slug": "statement-trigger",
+    "run": "exec",
+    "chapterState": 13,
+    "lines": 33
+  },
+  {
+    "id": "13-33",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 13,
+    "lines": 12
   }
 ]
