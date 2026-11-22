@@ -1,6 +1,6 @@
 -- Solution to Exercise 12.3 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 12,
---              then sql/ch12/12-15-the-search-column.sql.
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 12
+-- Setup:       sql/ch12/12-15-the-search-column.sql
 
 -- The compiled tsquery is written exactly once — in the FROM, as a lateral
 -- item every other clause reuses. Title-above-body comes free: search_tsv

@@ -15,12 +15,16 @@ VALUES (32767, 2147483647, 9223372036854775807, 9999.99);
 -- Each nudge over the edge fails with SQLSTATE 22003, but the messages split
 -- into two families — "out of range" for the machine integers, "numeric
 -- field overflow" for the exact type:
+-- expect-error 22003
 INSERT INTO numeric_edges (small_v) VALUES (32768);
 -- ERROR:  smallint out of range
+-- expect-error 22003
 INSERT INTO numeric_edges (int_v) VALUES (2147483648);
 -- ERROR:  integer out of range
+-- expect-error 22003
 INSERT INTO numeric_edges (big_v) VALUES (9223372036854775808);
 -- ERROR:  bigint out of range
+-- expect-error 22003
 INSERT INTO numeric_edges (exact_v) VALUES (10000.00);
 -- ERROR:  numeric field overflow
 -- DETAIL: A field with precision 6, scale 2 must round to an absolute

@@ -1,7 +1,7 @@
 -- Solution to Exercise 17.2 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 17,
---              then the chapter's own role/grant/RLS listings
---              (mirrored by schema/migrations/090-ch17-security.sql).
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 17
+-- Setup:       schema/migrations/090-ch17-security.sql
+--              (mirrors the chapter's own role/grant/RLS listings)
 
 -- One ALTER POLICY, in place — no drop, no recreate:
 ALTER POLICY staff_full_access ON ticket

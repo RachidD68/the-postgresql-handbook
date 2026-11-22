@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Compile-only harness for the C# exercise solutions (Chapters 21 and 22).
+    Each solution is written "in the idiom of" a src/ project and extends its
+    types, so this project compiles the solutions TOGETHER WITH the sources of
+    src/Lumina.Data and src/Lumina.EfCore (minus their Program.cs entry points).
+    Nothing here is run against a database: tools/verify-exercises.ps1 builds
+    it and reports each solution file's compile errors.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>Lumina.Exercises</RootNamespace>
+    <!-- Set by verify-exercises.ps1 to prove the remaining files compile
+         once a broken solution is taken out. Semicolon-separated, relative. -->
+    <ExcludeSolutions></ExcludeSolutions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The same versions src/ pins. -->
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The solutions live in the global namespace and name src/ types
+         unqualified, as code pasted into those projects would. -->
+    <Using Include="Lumina.Data" />
+    <Using Include="Lumina.EfCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="ch*/solutions/*.cs" Exclude="$(ExcludeSolutions)" />
+    <Compile Include="../src/Lumina.Data/*.cs" Exclude="../src/Lumina.Data/Program.cs"
+             Link="src/Lumina.Data/%(Filename)%(Extension)" />
+    <Compile Include="../src/Lumina.EfCore/*.cs" Exclude="../src/Lumina.EfCore/Program.cs"
+             Link="src/Lumina.EfCore/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

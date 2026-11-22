@@ -11,7 +11,16 @@ Each file names the state it expects in its header:
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 15
 ```
 
-Reset to that state first, then run the file:
+A solution that builds on work the chapter itself did (a table or column one
+of its listings creates) names those files too, one `Setup:` line each, to be
+run in order after the reset:
+
+```
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 14
+-- Setup:       sql/ch14/14-21-the-queue-table.sql
+```
+
+Reset to that state first, run any `Setup:` files, then run the file:
 
 ```
 .\scripts\reset-to-chapter.ps1 -Chapter 15     # Windows
@@ -25,7 +34,13 @@ psql -d lumina -f exercises/ch15/solutions/intermediate.sql
 A few exercises ask you to prove that PostgreSQL *refuses* something — an
 overflow, a constraint violation, a rolled-back transaction. Their solutions
 contain statements that are supposed to raise an error, with the expected
-SQLSTATE named in a comment right above them:
+SQLSTATE declared in an `expect-error` comment right above each one:
+
+```
+-- expect-error 23514
+INSERT INTO attachment (ticket_id, filename, content_kind, byte_size, uploaded_at)
+VALUES (1, 'empty.log', 'text/plain', 0, '2026-01-15 09:00:00+00');
+```
 
 | Solution | Deliberate error |
 |---|---|
@@ -41,3 +56,30 @@ Run these under `psql` without `ON_ERROR_STOP=1` if you want to see every
 statement execute; with it, psql stops at the first deliberate error, which is
 also a fine way to read them one failure at a time. Either way, the error is the
 answer — not a bug in the file.
+
+## The harness
+
+`tools/verify-exercises.ps1` checks every solution the way the listings are
+checked:
+
+```
+.	oolserify-exercises.ps1               # all 23 chapters
+.	oolserify-exercises.ps1 -Chapter 14   # one chapter
+.	oolserify-exercises.ps1 -SkipCs       # leave out the C# build
+```
+
+For each `.sql` solution it resets the database to the state in the
+`Run against:` line, runs the `Setup:` files, then runs the solution through
+psql and compares the errors raised with the errors declared. A solution passes
+only when every `expect-error` statement fails with exactly that SQLSTATE and
+nothing else fails. One marker covers one statement, and it sits in the comment
+block directly above it. A file that is all comments (a paper or shell
+exercise) is reported as notes only.
+
+The C# solutions (Chapters 21 and 22) are compiled, not run:
+`exercises/Exercises.csproj` builds them together with the sources of
+`src/Lumina.Data` and `src/Lumina.EfCore`, the projects they extend, and the
+harness reports each file's compile errors.
+
+The script prints one line per solution and ends with
+`exercises: N passed, M failed`; it exits non-zero if anything failed.

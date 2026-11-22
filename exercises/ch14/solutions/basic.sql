@@ -21,6 +21,7 @@ SELECT id, 'reassigned',
        jsonb_build_object('from', 6, 'to', 2),
        '2026-01-15 09:00:00+00'
 FROM moved;
+-- expect-error 22012
 SELECT 1 / 0;   -- the deliberate error
 COMMIT;         -- psql reports ROLLBACK: the aborted transaction cannot commit
 

@@ -1,6 +1,8 @@
 -- Solution to Exercise 6.2 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 6,
---              then sql/ch06/06-05 and 06-06 (the chapter's own FK battery).
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 6
+-- Setup:       sql/ch06/06-05-clean-then-constrain.sql
+-- Setup:       sql/ch06/06-06-the-fk-battery.sql
+--              (the chapter's own FK battery)
 
 -- Defense of the shipped pairing:
 --   CASCADE toward ticket: a tag-link describes a ticket; when the ticket
@@ -10,6 +12,7 @@
 -- Strongest opposite case: CASCADE toward tag would make vocabulary cleanup
 -- one statement; RESTRICT toward ticket would keep tag history for audits.
 -- The test settles it:
+-- expect-error 23001
 DELETE FROM tag WHERE name = 'printer';
 -- ERROR:  update or delete on table "tag" violates RESTRICT setting of
 --         foreign key constraint "ticket_tag_tag_fk" on table "ticket_tag"

@@ -1,7 +1,7 @@
 -- Solution to Exercise 12.1 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 12,
---              then sql/ch12/12-15-the-search-column.sql (the chapter's
---              search_tsv column and GIN index).
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 12
+-- Setup:       sql/ch12/12-15-the-search-column.sql
+--              (the chapter's search_tsv column and GIN index)
 
 SELECT reference, left(subject, 40) AS subject,
        round(ts_rank(search_tsv,

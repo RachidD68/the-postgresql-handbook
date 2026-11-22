@@ -8,6 +8,7 @@ ALTER TABLE attachment
 -- all six seed attachments pass.
 
 -- The violation attempt:
+-- expect-error 23514
 INSERT INTO attachment (ticket_id, filename, content_kind, byte_size, uploaded_at)
 VALUES (1, 'empty.log', 'text/plain', 0, '2026-01-15 09:00:00+00');
 -- ERROR:  new row for relation "attachment" violates check constraint

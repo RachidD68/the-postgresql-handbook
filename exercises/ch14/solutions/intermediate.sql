@@ -11,6 +11,7 @@ VALUES ('follow-up', 'Needs a scheduled follow-up touch');
 -- Succeeds; the savepoint is released by moving on.
 
 SAVEPOINT tag_2;
+-- expect-error 23505
 INSERT INTO tag (name, description)
 VALUES ('billing', 'Charges and payment methods');
 -- ERROR: duplicate key value violates unique constraint "tag_name_key"

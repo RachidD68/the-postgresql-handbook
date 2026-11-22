@@ -1,6 +1,8 @@
 -- Solution to Exercise 11.2 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 11,
---              then sql/ch11/11-08 and 11-10 (the chapter's custom_fields).
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 11
+-- Setup:       sql/ch11/11-08-custom-fields-column.sql
+-- Setup:       sql/ch11/11-10-device-objects.sql
+--              (the chapter's custom_fields)
 
 BEGIN;
 

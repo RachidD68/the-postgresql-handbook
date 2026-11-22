@@ -1,7 +1,7 @@
 -- Solution to Exercise 17.1 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 17,
---              then the chapter's own role/grant/RLS listings
---              (mirrored by schema/migrations/090-ch17-security.sql).
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 17
+-- Setup:       schema/migrations/090-ch17-security.sql
+--              (mirrors the chapter's own role/grant/RLS listings)
 
 CREATE ROLE dashboard_viewer NOLOGIN;
 GRANT USAGE ON SCHEMA lumina TO dashboard_viewer;
@@ -9,8 +9,10 @@ GRANT SELECT ON v_agent_workload TO dashboard_viewer;
 
 SET ROLE dashboard_viewer;
 SELECT count(*) FROM v_agent_workload;   -- answers: 30
+-- expect-error 42501
 SELECT count(*) FROM v_open_ticket;
 -- ERROR:  permission denied for view v_open_ticket     (42501)
+-- expect-error 42501
 SELECT count(*) FROM ticket;
 -- ERROR:  permission denied for table ticket           (42501)
 RESET ROLE;

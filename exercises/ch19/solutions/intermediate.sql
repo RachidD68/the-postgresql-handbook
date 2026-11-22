@@ -1,7 +1,11 @@
 -- Solution to Exercise 19.2 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 19,
---              then sql/ch19/19-01, 19-02, 19-03, and the 2026_03 partition
---              from listing 19-15 (the chapter's own partitioning work).
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 19
+-- Setup:       sql/ch19/19-01-partitioned-parent.sql
+-- Setup:       sql/ch19/19-02-monthly-partitions.sql
+-- Setup:       sql/ch19/19-03-copy-and-swap.sql
+-- Setup:       sql/ch19/19-15-delete-vs-detach.sql
+--              (the chapter's own partitioning work; 19-15 creates the
+--              2026_03 partition)
 
 BEGIN;
 

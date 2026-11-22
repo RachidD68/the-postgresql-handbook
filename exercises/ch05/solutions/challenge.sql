@@ -1,11 +1,13 @@
 -- Solution to Exercise 5.3 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 5,
---              then sql/ch05/05-16-create-enum.sql and 05-17-alter-using.sql
---              (the chapter's own enum conversion).
+-- Run against: scripts/reset-to-chapter.ps1 -Chapter 5
+-- Setup:       sql/ch05/05-16-create-enum.sql
+-- Setup:       sql/ch05/05-17-alter-using.sql
+--              (the chapter's own enum conversion)
 
 -- Inside a transaction, the new value exists but cannot be used yet:
 BEGIN;
 ALTER TYPE ticket_priority ADD VALUE 'critical' AFTER 'urgent';
+-- expect-error 55P04
 SELECT enum_range(NULL::ticket_priority);
 -- ERROR:  unsafe use of new value "critical" of enum type ticket_priority
 -- HINT:   New enum values must be committed before they can be used.

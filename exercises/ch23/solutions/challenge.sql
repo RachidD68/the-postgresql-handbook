@@ -2,7 +2,7 @@
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 23
 --              (pgvector container, port 5433)
 --
--- Listing 23.30 with ONE change: the lexical lane's contribution becomes
+-- Listing 23.39 with ONE change: the lexical lane's contribution becomes
 -- 2.0 / (60 + rank). Query vectors follow the fixture convention (borrow
 -- the stored embedding of the article nearest the query's topic — the
 -- FixtureEmbedder's rule). Repeat the pair below for each query by
@@ -15,7 +15,7 @@ FROM kb_article
 WHERE title LIKE 'Document feeder%'
 ORDER BY id LIMIT 1 \gset
 
--- Weighted fusion (the unweighted original is listing 23.30 verbatim):
+-- Weighted fusion (the unweighted original is listing 23.39 verbatim):
 WITH vector_hits AS (
     SELECT id, title,
            row_number() OVER (ORDER BY embedding <=> :'qv'::vector, id) AS rank
