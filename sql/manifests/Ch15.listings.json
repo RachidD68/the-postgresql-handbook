@@ -77,7 +77,7 @@
     "slug": null,
     "expect": "match",
     "chapterState": 15,
-    "lines": 13
+    "lines": 14
   },
   {
     "id": "15-11",
@@ -189,7 +189,7 @@
     "slug": null,
     "expect": "match",
     "chapterState": 15,
-    "lines": 13
+    "lines": 11
   },
   {
     "id": "15-25",
