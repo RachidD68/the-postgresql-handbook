@@ -1,7 +1,8 @@
 // Solution to Exercise 21.2 — The PostgreSQL Handbook, Appendix D.
 // Run against: scripts/reset-to-chapter.ps1 -Chapter 21
-// A method in the Lumina.Data idiom (src/Lumina.Data); not part of any csproj.
-// SQL verified via psql in a rolled-back transaction (new id 81001 at State 21).
+// A method in the Lumina.Data idiom (src/Lumina.Data); compiled, with the
+// other C# solutions, by exercises/Exercises.csproj.
+// Run at State 21: it returns LUM-90002, and the new ticket has id 81001.
 
 using Npgsql;
 
@@ -16,8 +17,7 @@ public static class CreateTicketWithEventDemo
             long id;
             string reference;
 
-            // RETURNING hands back the generated id in the same round trip —
-            // no separate SELECT, no race to read your own write.
+            // RETURNING hands back the generated id in the same round trip.
             await using (var insert = new NpgsqlCommand(
                 """
                 INSERT INTO ticket (reference, customer_id, team_id, subject,
@@ -47,7 +47,7 @@ public static class CreateTicketWithEventDemo
                 await record.ExecuteNonQueryAsync();
             }
 
-            // Both rows or neither — Chapter 14's atomic pair, from code.
+            // Both rows or neither.
             await tx.CommitAsync();
             return reference;
         }

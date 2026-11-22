@@ -1,41 +1,54 @@
 -- Solution to Exercise 18.3 — The PostgreSQL Handbook, Appendix D.
--- Run against: scripts/reset-to-chapter.ps1 -Chapter 18
--- Run with:    psql -d lumina -f challenge.sql   (the Monday runbook)
+-- Run against: the containers of tools/ch18-pitr-drill.ps1 -NoPromote
+-- (Shell exercise; commands below, findings as comments.)
 
-\echo === 1. Blocked queries and their blockers ===
-SELECT pid, state, wait_event_type,
-       pg_blocking_pids(pid) AS blocked_by,
-       left(query, 40) AS running
-FROM pg_stat_activity
-WHERE cardinality(pg_blocking_pids(pid)) > 0
-ORDER BY pid;
--- Bad: any rows at all that persist between two runs — a lock convoy,
--- with the pids to chase.
+-- 0. The drill, stopped before the promote. lumina-pitr-restore is paused
+--    at the target time with 1,500 rows, and the volume lumina-pitr-backups
+--    holds /backups/base (the base backup) and /backups/wal (the archive).
+--      .\tools\ch18-pitr-drill.ps1 -NoPromote
+--    $image below is the pinned image named in docker-compose.yml.
 
-\echo === 2. Oldest open transaction ===
-SELECT pid, now() - xact_start AS open_for, left(query, 40) AS running
-FROM pg_stat_activity
-WHERE xact_start IS NOT NULL
-ORDER BY xact_start
-LIMIT 1;
--- Bad: open_for measured in hours — that transaction is pinning vacuum's
--- cleanup horizon for the whole database (the Chapter 14 warning).
+-- 1. Step 5 by hand: a new volume, filled by a one-off container.
+--      docker run --rm -it -v lumina-pitr-mine:/var/lib/postgresql `
+--          -v lumina-pitr-backups:/backups $image bash
+--    and inside it:
+--      mkdir -p $PGDATA && cp -a /backups/base/. $PGDATA/
+--      echo "restore_command = 'cp /backups/wal/%f %p'" >> $PGDATA/postgresql.auto.conf
+--      echo "recovery_target = 'immediate'" >> $PGDATA/postgresql.auto.conf
+--      touch $PGDATA/recovery.signal
+--      chown -R postgres:postgres /var/lib/postgresql && chmod 700 $PGDATA
+--      exit
 
-\echo === 3. Five most-written tables ===
-SELECT relname,
-       n_tup_ins + n_tup_upd + n_tup_del AS writes,
-       n_dead_tup
-FROM pg_stat_user_tables
-ORDER BY writes DESC
-LIMIT 5;
--- Bad: a table you did not expect in the top five, or n_dead_tup rivaling
--- live rows — autovacuum is losing that table's race.
+-- 2. A third server on that volume. It recovers as it starts.
+--      docker run -d --name lumina-pitr-mine -e POSTGRES_PASSWORD=lumina `
+--          -v lumina-pitr-mine:/var/lib/postgresql `
+--          -v lumina-pitr-backups:/backups $image
+--      docker exec lumina-pitr-mine psql -U postgres -c "SELECT count(*) FROM drill_ticket"
+--    1000.
+--    'immediate' ends recovery the moment the backup is consistent, so the
+--    server holds what the base backup held: the 1,000 rows loaded before
+--    it, and none of the 500 that existed only in the WAL. Its log says
+--      LOG:  starting point-in-time recovery to earliest consistent point
+--      LOG:  recovery stopping after reaching consistency
+--      LOG:  pausing at the end of recovery
+--    and it waits, read-only, exactly as the timed target did.
 
-\echo === 4. Cache hit ratio ===
-SELECT datname,
-       round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 2)
-           AS cache_hit_pct
-FROM pg_stat_database
-WHERE datname = 'lumina';
--- Bad: a ratio drifting below ~99% on a steady workload — the working set
--- no longer fits shared_buffers, and disk reads are becoming routine.
+-- 3. No target at all: repeat 1 and 2 with another volume and name, leaving
+--    out the recovery_target line.
+--      SELECT count(*) FROM drill_ticket;                                 -- 0
+--      SELECT pg_is_in_recovery(), pg_walfile_name(pg_current_wal_lsn());
+--      f | 000000020000000000000005
+--    Recovery replayed the whole archive, the DELETE included, ran out of
+--    WAL, and promoted itself onto timeline 2 without pausing. A restore
+--    with no target is a faithful copy of the mistake, already accepting
+--    writes.
+
+-- Three targets from one base backup: 1,000 rows (immediate), 1,500 (the
+-- second before the DELETE), 0 (the end of the archive). Only a target
+-- gives you the pause in which to count before you promote.
+
+-- 4. Clean up your own pieces first; -Cleanup cannot remove a backups
+--    volume that a container of yours still mounts.
+--      docker rm -f -v lumina-pitr-mine
+--      docker volume rm lumina-pitr-mine
+--      .\tools\ch18-pitr-drill.ps1 -Cleanup

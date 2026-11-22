@@ -3,21 +3,6 @@
 -- Requires wal_level = logical. Run with:
 --   psql -d lumina -f exercises/ch20/solutions/challenge.sql
 
--- Publisher side: the row-filtered publication (listing 20.14's shape).
-CREATE PUBLICATION open_board FOR TABLE ticket
-    WHERE (status = 'open');
-
-SELECT count(*) AS publisher_open FROM ticket WHERE status = 'open';
--- 6,547 at State 20.
-
--- Same-cluster wrinkle, found the hard way: when the subscriber lives in
--- the SAME cluster as the publisher, a plain CREATE SUBSCRIPTION hangs
--- forever — its remote slot creation waits for every in-progress
--- transaction, including the uncommitted CREATE SUBSCRIPTION itself.
--- The documented cure: create the slot separately, then subscribe with
--- create_slot = false.
-SELECT pg_create_logical_replication_slot('open_sub', 'pgoutput');
-
 -- Listing 20.12 may have already created this while you followed the
 -- chapter; drop it first so the exercise runs from either starting point.
 -- (If lumina_sub from listing 20.13 is still subscribed there, drop it
@@ -61,6 +46,24 @@ CREATE TABLE lumina.ticket (
     updated_at        timestamptz
 );
 
+-- Back on the publisher. First the number the subscriber has to match:
+\c lumina
+SELECT count(*) AS publisher_open FROM ticket WHERE status = 'open';
+-- 6,547 at State 20.
+
+-- The row-filtered publication (listing 20.14's shape).
+CREATE PUBLICATION open_board FOR TABLE ticket
+    WHERE (status = 'open');
+
+-- Same-cluster wrinkle, found the hard way: when the subscriber lives in
+-- the SAME cluster as the publisher, a plain CREATE SUBSCRIPTION hangs
+-- forever — its remote slot creation waits for every in-progress
+-- transaction, including the uncommitted CREATE SUBSCRIPTION itself.
+-- The documented cure: create the slot separately, then subscribe with
+-- create_slot = false.
+SELECT pg_create_logical_replication_slot('open_sub', 'pgoutput');
+
+\c lumina_replica
 CREATE SUBSCRIPTION open_sub
     CONNECTION 'host=localhost dbname=lumina user=postgres'
     PUBLICATION open_board

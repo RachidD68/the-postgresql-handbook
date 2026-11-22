@@ -7,8 +7,8 @@
 
 -- 2. The table of contents, BEFORE committing to a restore:
 --      pg_restore -l ticket.dump
---    lists 35 TOC entries: the table, its data, indexes, triggers,
---    policies, grants — and nothing else.
+--    lists 30 TOC entries: the table, its data, its sequence, indexes,
+--    constraints, triggers, policies, grants — and nothing else.
 
 -- 3. The scratch restore:
 --      psql -c "CREATE DATABASE lumina_scratch"
@@ -32,3 +32,12 @@
 -- What the restored database did NOT get: the referenced tables, the
 -- trigger functions, the enum (until we made one), or any other table —
 -- a -t dump is surgical, which is both its use and its trap.
+
+-- And one thing it never complained about: roles.
+--      pg_restore -f - ticket.dump | grep -E "TO (lumina_app|support_agent)"
+--    prints two CREATE POLICY lines and seven GRANTs that name lumina_app
+--    and support_agent; there is no CREATE ROLE anywhere in the dump.
+--    Roles belong to the cluster, so the scratch database on the same
+--    server found them already there. On a fresh server each of those
+--    nine statements fails until the roles exist:
+--      pg_dumpall --globals-only -f globals.sql     (listing 18.01)

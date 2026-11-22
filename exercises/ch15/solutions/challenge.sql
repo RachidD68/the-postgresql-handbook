@@ -1,27 +1,59 @@
 -- Solution to Exercise 15.3 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 15
 
--- The audit, with the trio built so the numbers are real:
-CREATE INDEX t1 ON ticket (team_id);                        -- 560 kB
-CREATE INDEX t2 ON ticket (team_id, priority);              -- 568 kB
-CREATE INDEX t3 ON ticket (team_id, priority, created_at);  -- 3200 kB
-
-SELECT pg_size_pretty(pg_relation_size('t1')) AS team_only,
-       pg_size_pretty(pg_relation_size('t2')) AS team_priority,
-       pg_size_pretty(pg_relation_size('t3')) AS team_priority_created;
-
--- Redundancies: (team_id) is a leftmost prefix of (team_id, priority),
--- which is a leftmost prefix of the third — two of the three are shadows.
--- Keep the widest; the survivor serves all three question shapes:
-DROP INDEX t1, t2;
+-- Cure one, alone: the operator class from listing 15.17.
+CREATE INDEX ticket_reference_pattern_idx
+    ON ticket (reference text_pattern_ops);
 
 EXPLAIN (COSTS OFF)
-SELECT count(*) FROM ticket WHERE team_id = 2;
---  Aggregate -> Index Only Scan using t3 on ticket
---                 Index Cond: (team_id = 2)
+SELECT id FROM ticket WHERE reference LIKE 'LUM-4210%';
+--  Index Scan using ticket_reference_pattern_idx on ticket
+--    Index Cond: ((reference ~>=~ 'LUM-4210'::text) AND (reference ~<~ 'LUM-4211'::text))
+-- The prefix is served, through the ~>=~ and ~<~ operators.
 
--- The shape the survivor serves strictly worse: a query pinning ONLY
--- team_id now reads a 3200 kB index where 560 kB would do — same tree
--- walk, more pages per range scan. Whether that regression justifies a
--- second index is a Chapter 16 measurement, not an opinion; the honest
--- default is one index until the numbers complain.
+EXPLAIN (COSTS OFF)
+SELECT id FROM ticket
+WHERE reference COLLATE "C" >= 'LUM-4210'
+  AND reference COLLATE "C" <  'LUM-4211';
+--  Seq Scan on ticket
+-- The same rows asked for as a range: text_pattern_ops does not answer the
+-- ordinary >= and <, in any collation.
+
+EXPLAIN (COSTS OFF)
+SELECT reference FROM ticket ORDER BY reference COLLATE "C" LIMIT 3;
+--  Limit -> ... Sort -> Index Only Scan using ticket_reference_pattern_idx
+-- A Sort node: the index is read end to end as a narrow copy of the column,
+-- and its order is not one ORDER BY can ask for.
+
+SELECT pg_size_pretty(pg_relation_size('ticket_reference_pattern_idx'));
+-- 2488 kB
+
+DROP INDEX ticket_reference_pattern_idx;
+
+-- Cure two, alone: the same B-tree declared with the C collation.
+CREATE INDEX ticket_reference_c_idx ON ticket (reference COLLATE "C");
+
+EXPLAIN (COSTS OFF)
+SELECT id FROM ticket WHERE reference LIKE 'LUM-4210%';
+
+EXPLAIN (COSTS OFF)
+SELECT id FROM ticket
+WHERE reference COLLATE "C" >= 'LUM-4210'
+  AND reference COLLATE "C" <  'LUM-4211';
+
+EXPLAIN (COSTS OFF)
+SELECT reference FROM ticket ORDER BY reference COLLATE "C" LIMIT 3;
+--  Index Scan using ticket_reference_c_idx   (the prefix)
+--  Index Scan using ticket_reference_c_idx   (the range)
+--  Limit -> Index Only Scan using ticket_reference_c_idx   (no Sort)
+
+SELECT pg_size_pretty(pg_relation_size('ticket_reference_c_idx'));
+-- 2488 kB, the same: both trees hold the same keys in the same byte order.
+
+DROP INDEX ticket_reference_c_idx;
+
+-- The grid: text_pattern_ops serves one question of the three, COLLATE "C"
+-- serves all three, at the same size and the same write cost. Ship the
+-- COLLATE "C" index. Neither replaces ticket_reference_key, the UNIQUE
+-- constraint's index: it enforces the rule, and it is still the only one
+-- that serves ORDER BY reference in the database's own collation.

@@ -1,34 +1,41 @@
 -- Solution to Exercise 14.2 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 14
+--
+-- A two-connection solution, marked like the chapter's own listings: run the
+-- [A] steps in one psql window and the [B] steps in another, in this order,
+-- or hand the file to tools/run-two-conn.py.
 
-SELECT count(*) FROM tag;   -- 20 before
-
+-- [A]
 BEGIN;
+SELECT count(*) AS open_tickets FROM ticket WHERE status = 'open';
 
-SAVEPOINT tag_1;
-INSERT INTO tag (name, description)
-VALUES ('follow-up', 'Needs a scheduled follow-up touch');
--- Succeeds; the savepoint is released by moving on.
+-- [B] expect-error 55P03
+BEGIN;
+SET LOCAL lock_timeout = '500ms';
+ALTER TABLE ticket ADD COLUMN escalated_at timestamptz;
 
-SAVEPOINT tag_2;
--- expect-error 23505
-INSERT INTO tag (name, description)
-VALUES ('billing', 'Charges and payment methods');
--- ERROR: duplicate key value violates unique constraint "tag_name_key"
-ROLLBACK TO SAVEPOINT tag_2;
--- The transaction is alive again; only the duplicate is gone.
+-- [B]
+ROLLBACK;
 
-SAVEPOINT tag_3;
-INSERT INTO tag (name, description)
-VALUES ('escalated', 'Raised beyond first-line support');
-
+-- [A]
 COMMIT;
 
--- Exactly two arrived: 22.
-SELECT count(*) FROM tag;
-SELECT name FROM tag WHERE name IN ('follow-up', 'billing', 'escalated')
-ORDER BY name;
+-- [B]
+BEGIN;
+SET LOCAL lock_timeout = '500ms';
+ALTER TABLE ticket ADD COLUMN escalated_at timestamptz;
+COMMIT;
 
--- The cost to file against Chapter 3's COPY advice: every SAVEPOINT is a round trip and
--- a subtransaction. A savepoint per row is fine for tens of rows and poison
--- for millions — bulk loads stage into a scratch table instead.
+-- [B]
+SHOW lock_timeout;
+
+-- The first attempt waits half a second behind A's ACCESS SHARE lock and
+-- gives up with 55P03 (lock_not_available). That error aborts B's
+-- transaction, so the retry starts with ROLLBACK and a fresh BEGIN. Once A
+-- commits, the same three statements go through. SHOW answers 0: SET LOCAL
+-- ended with each transaction, and nothing else this session does inherits
+-- a half-second limit.
+--
+-- The timeout that would have removed A without anyone's help is
+-- idle_in_transaction_session_timeout: A was idle inside an open
+-- transaction, and that setting ends such a session with 25P03.

@@ -13,42 +13,66 @@ FROM team AS tm
 LEFT JOIN ticket AS t ON t.team_id = tm.id
 GROUP BY tm.id;
 
--- The trigger: TG_OP branches, and the UPDATE arm handles both a status
--- flip and a team transfer by treating them as leave-OLD, enter-NEW.
+-- One function, set-based: open tickets leave with old_rows and arrive with
+-- new_rows, so a status flip and a team transfer are the same two arms.
+-- TG_OP keeps each arm away from a transition table its trigger lacks.
 CREATE FUNCTION maintain_team_open_count()
 RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    IF TG_OP IN ('UPDATE', 'DELETE') AND OLD.status = 'open' THEN
-        UPDATE team_open_count
-        SET open_tickets = open_tickets - 1
-        WHERE team_id = OLD.team_id;
+    IF TG_OP IN ('UPDATE', 'DELETE') THEN
+        UPDATE team_open_count AS c
+        SET open_tickets = c.open_tickets - d.n
+        FROM (SELECT team_id, count(*) AS n
+              FROM old_rows
+              WHERE status = 'open'
+              GROUP BY team_id) AS d
+        WHERE c.team_id = d.team_id;
     END IF;
-    IF TG_OP IN ('INSERT', 'UPDATE') AND NEW.status = 'open' THEN
-        UPDATE team_open_count
-        SET open_tickets = open_tickets + 1
-        WHERE team_id = NEW.team_id;
+    IF TG_OP IN ('INSERT', 'UPDATE') THEN
+        UPDATE team_open_count AS c
+        SET open_tickets = c.open_tickets + d.n
+        FROM (SELECT team_id, count(*) AS n
+              FROM new_rows
+              WHERE status = 'open'
+              GROUP BY team_id) AS d
+        WHERE c.team_id = d.team_id;
     END IF;
-    RETURN NULL;   -- AFTER trigger: the return value is ignored
+    RETURN NULL;
 END;
 $$;
 
-CREATE TRIGGER ticket_team_open_count
-    AFTER INSERT OR UPDATE OR DELETE ON ticket
-    FOR EACH ROW
+-- A trigger with transition tables takes exactly one event: three bindings.
+CREATE TRIGGER ticket_team_open_count_ins
+    AFTER INSERT ON ticket
+    REFERENCING NEW TABLE AS new_rows
+    FOR EACH STATEMENT
     EXECUTE FUNCTION maintain_team_open_count();
 
--- Prove it tracks two status flips:
-SELECT * FROM team_open_count ORDER BY team_id;
+CREATE TRIGGER ticket_team_open_count_upd
+    AFTER UPDATE ON ticket
+    REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows
+    FOR EACH STATEMENT
+    EXECUTE FUNCTION maintain_team_open_count();
 
-UPDATE ticket SET status = 'resolved', resolved_at = '2026-01-15 09:00:00+00'
-WHERE reference = 'LUM-1036';
-SELECT * FROM team_open_count ORDER BY team_id;   -- team 2 down by one
+CREATE TRIGGER ticket_team_open_count_del
+    AFTER DELETE ON ticket
+    REFERENCING OLD TABLE AS old_rows
+    FOR EACH STATEMENT
+    EXECUTE FUNCTION maintain_team_open_count();
 
-UPDATE ticket SET status = 'open', resolved_at = NULL
+-- Prove it tracks two status flips. The first is a bulk one: every open
+-- ticket of team 2 in a single statement, a single trigger call.
+SELECT team_id, open_tickets FROM team_open_count ORDER BY team_id;
+
+UPDATE ticket SET status = 'waiting_on_customer'
+WHERE team_id = 2 AND status = 'open';
+SELECT team_id, open_tickets FROM team_open_count ORDER BY team_id;
+
+UPDATE ticket SET status = 'open'
 WHERE reference = 'LUM-1036';
-SELECT * FROM team_open_count ORDER BY team_id;   -- team 2 back up
+SELECT team_id, open_tickets FROM team_open_count ORDER BY team_id;
 
 -- Cross-check against recomputing:
 SELECT tm.id, count(t.id) FILTER (WHERE t.status = 'open') AS open_tickets
@@ -61,5 +85,7 @@ ORDER BY tm.id;
 -- with one GROUP BY, so it should be a view until that view is PROVEN too
 -- slow — and proven means Chapter 16 numbers, not vibes. The trigger version
 -- wins only when the count is read vastly more often than tickets change
--- AND the recompute is measurably too slow at read time; it costs two extra
--- row updates (and their lock contention) on every ticket write, forever.
+-- AND the recompute is measurably too slow at read time. Its price is a hot
+-- row: every statement that opens or closes a ticket updates its team's one
+-- counter row, so concurrent writers on the same team wait on each other
+-- until the first commits (Chapter 14), on every ticket write, forever.

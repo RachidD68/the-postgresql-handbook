@@ -15,7 +15,7 @@ WITH RECURSIVE thread AS (
 SELECT t.reference, max(thread.depth) AS max_depth
 FROM thread
 JOIN ticket AS t ON t.id = thread.ticket_id
-GROUP BY t.reference
+GROUP BY t.id
 ORDER BY max_depth DESC, t.reference;
 
 -- All 40 commented tickets tie at depth 3 — the wall of threes is the

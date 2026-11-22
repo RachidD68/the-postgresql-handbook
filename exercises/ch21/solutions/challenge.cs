@@ -1,12 +1,11 @@
 // Solution to Exercise 21.3 — The PostgreSQL Handbook, Appendix D.
 // Run against: scripts/reset-to-chapter.ps1 -Chapter 21
-// Extends NPlusOneDemo (src/Lumina.Data) with the second cure; not in any csproj.
-// Measured on the authoring machine at State 21 (warmed pool, dotnet run):
-//   N+1 loop (1 + 40 queries):  20.0 ms   (120 comments)
-//   Single join (1 query):       0.6 ms   (120 comments)  -> 33x
-//   jsonb_agg  (1 query):   one round trip like the join; the widened query
-//   itself measures ~4.9 ms in psql \timing, the document assembly being
-//   the extra work the database now does for you.
+// Extends NPlusOneDemo (src/Lumina.Data) with the second cure; compiled, with
+// the other C# solutions, by exercises/Exercises.csproj.
+// CompareAllThreeAsync, run at State 21 in the book's container (warmed pool):
+//   loop 49.9 ms | join 1.3 ms | jsonb 3.0 ms
+// 41 round trips against one: 38x. The jsonb query is one round trip like
+// the join, and a little slower because the server assembles the documents.
 
 using System.Diagnostics;
 using Npgsql;
@@ -69,7 +68,7 @@ public static class NPlusOneCures
 }
 
 // Why the gap WIDENS off localhost: the loop pays the network 41 times,
-// the single-query versions once. At ~0 ms localhost latency the demo shows
-// a ~33x gap that is all per-query overhead; add 5 ms of real network and
-// the loop gains 41 x 5 = 205 ms while the others gain 5 ms — the ratio
-// grows with every millisecond of distance.
+// the single-query versions once. Here the gap is 38x and nearly all of it
+// is per-query overhead; add 5 ms of real network and the loop gains
+// 41 x 5 = 205 ms while the others gain 5 ms — the ratio grows with every
+// millisecond of distance.

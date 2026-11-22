@@ -1,7 +1,9 @@
 -- Solution to Exercise 16.1 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 16
 
-EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+-- The chapter's house format. BUFFERS OFF because, since PostgreSQL 18,
+-- ANALYZE prints buffer counts unless told not to.
+EXPLAIN (ANALYZE, BUFFERS OFF, COSTS OFF, TIMING OFF, SUMMARY OFF)
 SELECT * FROM v_open_ticket WHERE priority = 'urgent';
 
 -- The four sentences (plan on the authoring machine, 80,040 tickets):

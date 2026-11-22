@@ -2,69 +2,60 @@
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 23
 --              (pgvector container, port 5433)
 --
--- Listing 23.39 with ONE change: the lexical lane's contribution becomes
--- 2.0 / (60 + rank). Query vectors follow the fixture convention (borrow
--- the stored embedding of the article nearest the query's topic — the
--- FixtureEmbedder's rule). Repeat the pair below for each query by
--- swapping the two \set lines.
+-- Recall@10 of sign bits against exact cosine search, with and without the
+-- re-rank of listing 23.21. Every scan here is exact (no ORDER BY below
+-- matches an index), so the numbers repeat on every run.
 
--- ── Query 1: 'printer' (qv anchor: the document-feeder article) ──────
-\set lexterm 'printer'
-SELECT embedding AS qv
-FROM kb_article
-WHERE title LIKE 'Document feeder%'
-ORDER BY id LIMIT 1 \gset
+-- Ground truth, listing 23.19's way: for each of fifty query articles, its
+-- ten nearest OTHER articles by exact cosine distance.
+CREATE TEMP TABLE truth AS
+SELECT q.id AS query_id, n.id
+FROM kb_article AS q
+CROSS JOIN LATERAL (SELECT a.id
+                    FROM kb_article AS a
+                    WHERE a.id <> q.id
+                    ORDER BY a.embedding <=> q.embedding, a.id
+                    LIMIT 10) AS n
+WHERE q.id <= 50;
 
--- Weighted fusion (the unweighted original is listing 23.39 verbatim):
-WITH vector_hits AS (
-    SELECT id, title,
-           row_number() OVER (ORDER BY embedding <=> :'qv'::vector, id) AS rank
-    FROM kb_article
-    ORDER BY embedding <=> :'qv'::vector, id
-    LIMIT 20
-), lexical_hits AS (
-    SELECT id, title,
-           row_number() OVER (
-               ORDER BY ts_rank(search_tsv,
-                                websearch_to_tsquery('english', :'lexterm')) DESC, id
-           ) AS rank
-    FROM kb_article
-    WHERE search_tsv @@ websearch_to_tsquery('english', :'lexterm')
-    ORDER BY ts_rank(search_tsv,
-                     websearch_to_tsquery('english', :'lexterm')) DESC, id
-    LIMIT 20
-)
-SELECT coalesce(v.title, l.title) AS title,
-       round((coalesce(1.0 / (60 + v.rank), 0)
-            + coalesce(2.0 / (60 + l.rank), 0))::numeric, 5) AS rrf_score
-FROM vector_hits AS v
-FULL OUTER JOIN lexical_hits AS l USING (id)
-ORDER BY rrf_score DESC, id
-LIMIT 5;
+-- The contender: $1 candidates by Hamming distance over sign bits, re-ranked
+-- by the full vectors, ten kept. The candidate count is the parameter.
+PREPARE recall_at_10 (int) AS
+SELECT $1 AS candidates,
+       round(count(r.id)::numeric / count(*), 3) AS recall
+FROM truth
+LEFT JOIN (SELECT q.id AS query_id, n.id
+           FROM kb_article AS q
+           CROSS JOIN LATERAL (
+               SELECT c.id
+               FROM (SELECT a.id, a.embedding
+                     FROM kb_article AS a
+                     WHERE a.id <> q.id
+                     ORDER BY binary_quantize(a.embedding)
+                              <~> binary_quantize(q.embedding), a.id
+                     LIMIT $1) AS c
+               ORDER BY c.embedding <=> q.embedding, c.id
+               LIMIT 10) AS n
+           WHERE q.id <= 50) AS r USING (query_id, id);
 
--- ── Query 2: 'DKIM' (qv anchor: the outbound-email article) ──────────
--- \set lexterm 'DKIM'   + qv from title LIKE 'Outbound email%'
+EXECUTE recall_at_10(10);   -- bits alone:        0.884
+EXECUTE recall_at_10(20);   -- listing 23.21's:   1.000
+EXECUTE recall_at_10(11);   --                    0.966
+EXECUTE recall_at_10(12);   -- the fewest at 1.0: 1.000
 
--- ── Query 3: 'slow dashboard' (qv anchor: the dashboard-lag article) ─
--- \set lexterm 'slow dashboard'   + qv from title LIKE 'Dashboard lags%'
-
--- FINDINGS (real runs, container State 23; top five per query):
+-- FINDINGS (real run, container State 23):
 --
--- 'printer' — the same five consensus titles hold the top five in both
--- versions; what changes is their ORDER, which now follows lexical rank
--- (the jams article ranked 1st by words jumps from 2nd to 1st). The
--- vector-only feeder and spooler articles sit just below the top five in
--- both versions and slide, not fall: a lane's whole contribution is
--- bounded (2/61 at best), so RRF degrades gracefully.
+-- Ten candidates IS the bits-only answer. Re-ranking reorders a list and
+-- cannot add to it, and recall@10 asks only which ten came back, not in
+-- what order; so recall_at_10(10) measures the sign bits by themselves.
+-- They find 442 of the 500 true neighbors: 0.884.
 --
--- 'slow dashboard' — top four are consensus rows and reorder mildly
--- toward lexical preference; slot five is a LEXICAL-ONLY row (rank 1 by
--- words, absent from the vector lane's top 20) whose score exactly
--- doubles (0.01639 to 0.03279) yet stays fifth — doubling a single
--- lane's vote still does not beat two lanes agreeing.
+-- Twenty candidates, re-ranked, reach 1.000: every true neighbor the bits
+-- ranked 11th to 20th is pulled back into the ten by the full vectors.
+-- That is the whole case for the second pass, as one number.
 --
--- 'DKIM' — barely moves: the top three are identical and only the 4/5
--- pair swaps. Every DKIM hit is an email-deliverability article BOTH
--- lanes already ranked highly, so doubling the lexical vote multiplies a
--- consensus that was already deciding the order. Weighting a consensus
--- changes little — which is itself the finding worth writing down.
+-- Twelve candidates are already enough on this corpus (eleven give 0.966).
+-- Do not carry that figure anywhere: the fixture's clusters are far tighter
+-- than a real model's, and the over-fetch factor is a dial you set by
+-- running exactly this measurement on your own vectors, as you set
+-- ef_search in listing 23.19.

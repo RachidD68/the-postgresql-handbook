@@ -5,7 +5,7 @@ WITH team_speed AS (
     SELECT tm.name, round(avg(t.resolution_minutes), 0) AS avg_minutes
     FROM ticket AS t
     JOIN team AS tm ON tm.id = t.team_id
-    GROUP BY tm.name
+    GROUP BY tm.id
 ),
 company_speed AS (
     SELECT round(avg(resolution_minutes), 0) AS avg_minutes

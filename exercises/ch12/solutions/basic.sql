@@ -3,16 +3,28 @@
 -- Setup:       sql/ch12/12-15-the-search-column.sql
 --              (the chapter's search_tsv column and GIN index)
 
-SELECT reference, left(subject, 40) AS subject,
-       round(ts_rank(search_tsv,
-                     websearch_to_tsquery('english', 'export'))::numeric,
-             4) AS rank
-FROM ticket
-WHERE search_tsv @@ websearch_to_tsquery('english', 'export')
-ORDER BY rank DESC, reference;
+-- Lowercase, strip everything but letters and digits, guard the empty
+-- string, append :* and compile once in the FROM.
+SELECT t.reference, t.subject
+FROM ticket AS t,
+     to_tsquery('english',
+                NULLIF(regexp_replace(lower('Webh!'), '[^a-z0-9]', '', 'g'), '')
+                || ':*') AS q
+WHERE t.search_tsv @@ q
+ORDER BY t.reference;
 
--- The top hits score identically because all of them carry the export
--- lexeme in their A-weighted subject — same zone, same weight, near-equal
--- rank. For a ticket to score differently it would have to mention exports
--- only in its B-weighted body, dropping it to the 0.2 range exactly as
--- invoice's bottom half did in listing 12.16.
+-- Two tickets: LUM-1006 and LUM-1028, both about webhooks.
+
+-- The input !!! cleans down to the empty string. NULLIF turns that into
+-- NULL, NULL || ':*' is NULL, and a NULL tsquery matches nothing: no rows,
+-- no error.
+SELECT t.reference, t.subject
+FROM ticket AS t,
+     to_tsquery('english',
+                NULLIF(regexp_replace(lower('!!!'), '[^a-z0-9]', '', 'g'), '')
+                || ':*') AS q
+WHERE t.search_tsv @@ q
+ORDER BY t.reference;
+
+-- Unguarded, to_tsquery('english', '!!!:*') or to_tsquery('english', ':*')
+-- stops with 42601, syntax error in tsquery.

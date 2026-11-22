@@ -1,48 +1,53 @@
 // Solution to Exercise 22.1 — The PostgreSQL Handbook, Appendix D.
 // Run against: scripts/reset-to-chapter.ps1 -Chapter 22
-// Extends src/Lumina.EfCore (LuminaDbContext / Models.cs); not in any csproj.
+// Extends src/Lumina.EfCore without editing it: a context derived from
+// LuminaDbContext adds Tag and the many-to-many, so the chapter's project
+// stays exactly as printed. Compiled by exercises/Exercises.csproj.
 
 using Microsoft.EntityFrameworkCore;
 
-// Models.cs gains the entity and Ticket gains a navigation:
 public class Tag
 {
     public long Id { get; set; }
     public required string Name { get; set; }
     public required string Description { get; set; }
-}
-//   public List<Tag> Tags { get; } = [];        // on Ticket
 
-// OnModelCreating — the snake_case loop fixes columns, but the join
-// TABLE's name must be spelled out, composite key and all:
-//
-//   modelBuilder.Entity<Tag>(t => t.ToTable("tag"));
-//   modelBuilder.Entity<Ticket>()
-//       .HasMany(t => t.Tags).WithMany()
-//       .UsingEntity("ticket_tag",
-//           right => right.HasOne(typeof(Tag)).WithMany()
-//                         .HasForeignKey("tag_id"),
-//           left => left.HasOne(typeof(Ticket)).WithMany()
-//                       .HasForeignKey("ticket_id"));
+    public List<Ticket> Tickets { get; } = [];
+}
+
+public class TaggedDbContext : LuminaDbContext
+{
+    public DbSet<Tag> Tags => Set<Tag>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Before the base call: the base method ends with the snake_case
+        // loop, and Tag's columns must be in the model when it runs.
+        modelBuilder.Entity<Tag>(tag =>
+        {
+            tag.ToTable("tag");
+            tag.HasMany(x => x.Tickets).WithMany()
+                .UsingEntity("ticket_tag",
+                    right => right.HasOne(typeof(Ticket)).WithMany()
+                                  .HasForeignKey("ticket_id"),
+                    left => left.HasOne(typeof(Tag)).WithMany()
+                                .HasForeignKey("tag_id"));
+        });
+        base.OnModelCreating(modelBuilder);
+    }
+}
 
 public static class TagQueryDemo
 {
-    public static void OneTicketsTags(LuminaDbContext db)
+    public static void OneTicketsTags(TaggedDbContext db)
     {
-        var tags = db.Tickets
-            .Where(t => t.Reference == "LUM-1036")
-            .SelectMany(t => t.Tags)
-            .Select(tg => tg.Name);
+        var tags = db.Tags
+            .SelectMany(tag => tag.Tickets, (tag, ticket) => new { tag.Name, ticket.Reference })
+            .Where(x => x.Reference == "LUM-1036")
+            .OrderBy(x => x.Name)
+            .Select(x => x.Name);
 
         Console.WriteLine(tags.ToQueryString());
-        // The SQL to expect — Chapter 7's two-join bridge walk (listing
-        // 7.22's shape), verify with ToQueryString():
-        //   SELECT t1.name AS "Name"
-        //   FROM lumina.ticket AS t
-        //   INNER JOIN lumina.ticket_tag AS t0 ON t.id = t0.ticket_id
-        //   INNER JOIN lumina.tag AS t1 ON t0.tag_id = t1.id
-        //   WHERE t.reference = 'LUM-1036'
         foreach (var name in tags) Console.WriteLine(name);
-        // outage, performance — verified against State 22 in psql.
     }
 }

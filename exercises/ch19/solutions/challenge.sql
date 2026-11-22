@@ -4,19 +4,13 @@
 
 BEGIN;
 
+-- LIKE copies Chapter 2's columns (with their defaults, the identity and
+-- the two generated columns) but none of ticket's constraints or indexes,
+-- which is the point: both of its identities have to be declared again,
+-- widened by the partition key.
 CREATE TABLE ticket_regional (
-    id                 bigint GENERATED ALWAYS AS IDENTITY,
-    region             text NOT NULL,
-    reference          text NOT NULL,
-    customer_id        bigint NOT NULL,
-    team_id            bigint NOT NULL,
-    subject            text NOT NULL,
-    body               text NOT NULL,
-    status             text NOT NULL,
-    priority           text NOT NULL,
-    created_at         timestamptz NOT NULL,
-    -- The partitioning tax: every unique constraint must include the
-    -- partition key, so both of Chapter 2's identities widen.
+    LIKE ticket INCLUDING DEFAULTS INCLUDING IDENTITY INCLUDING GENERATED,
+    region text NOT NULL,
     PRIMARY KEY (id, region),
     UNIQUE (reference, region)
 ) PARTITION BY LIST (region);
@@ -28,9 +22,24 @@ CREATE TABLE ticket_apac PARTITION OF ticket_regional FOR VALUES IN ('apac');
 -- because "EU data separable on demand" means DETACH PARTITION ticket_eu —
 -- clean only if nothing EU-shaped can hide anywhere else.
 
+-- The fan-out: a child table can no longer reference a ticket by id alone.
+CREATE TABLE comment_regional (
+    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ticket_id     bigint NOT NULL,
+    ticket_region text NOT NULL,
+    FOREIGN KEY (ticket_id, ticket_region)
+        REFERENCES ticket_regional (id, region)
+);
+
+-- expect-error 42830
+ALTER TABLE comment_regional
+    ADD FOREIGN KEY (ticket_id) REFERENCES ticket_regional (id);
+-- ERROR:  there is no unique constraint matching given keys for referenced
+--         table "ticket_regional"
+
 ROLLBACK;
 
--- The three sentences:
+-- The four sentences:
 -- 1. UNIQUE (reference, region) no longer promises global uniqueness —
 --    the same reference could exist once per region and the database
 --    would shrug.
@@ -39,3 +48,8 @@ ROLLBACK;
 --    through; an application-level allocator is the other route.
 -- 3. The cost: one extra insert (and its lock) on every ticket, plus a
 --    new failure mode you now own. No free lunch; there is a menu.
+-- 4. The primary key is now (id, region), and a foreign key must reference
+--    a whole unique key. Every table that points at ticket (ticket_comment,
+--    ticket_event, ticket_tag, attachment) needs a region column of its
+--    own, kept equal to its ticket's, and every join to ticket gains a
+--    column. This is the cost that reshapes the data model.

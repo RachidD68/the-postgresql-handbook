@@ -9,16 +9,18 @@ FROM ticket
 WHERE status = 'open';
 
 -- THE SABOTAGE RUN: an error mid-transaction aborts everything.
+-- RETURNING old/new (Chapter 3) hands the event its payload: the agent the
+-- row had and the agent it has now, read from the row itself.
 BEGIN;
 WITH moved AS (
     UPDATE ticket
     SET assigned_agent_id = 2
     WHERE assigned_agent_id = 6 AND status = 'open'
-    RETURNING id
+    RETURNING id, old.assigned_agent_id AS was, new.assigned_agent_id AS now
 )
 INSERT INTO ticket_event (ticket_id, event_kind, payload, occurred_at)
 SELECT id, 'reassigned',
-       jsonb_build_object('from', 6, 'to', 2),
+       jsonb_build_object('from', was, 'to', now),
        '2026-01-15 09:00:00+00'
 FROM moved;
 -- expect-error 22012
@@ -37,11 +39,11 @@ WITH moved AS (
     UPDATE ticket
     SET assigned_agent_id = 2
     WHERE assigned_agent_id = 6 AND status = 'open'
-    RETURNING id
+    RETURNING id, old.assigned_agent_id AS was, new.assigned_agent_id AS now
 )
 INSERT INTO ticket_event (ticket_id, event_kind, payload, occurred_at)
 SELECT id, 'reassigned',
-       jsonb_build_object('from', 6, 'to', 2),
+       jsonb_build_object('from', was, 'to', now),
        '2026-01-15 09:00:00+00'
 FROM moved;
 COMMIT;
@@ -52,6 +54,7 @@ SELECT count(*) FILTER (WHERE assigned_agent_id = 6) AS leo_open,
 FROM ticket
 WHERE status = 'open';
 
-SELECT count(*) AS reassigned_events
+SELECT ticket_id, payload
 FROM ticket_event
-WHERE event_kind = 'reassigned';
+WHERE event_kind = 'reassigned'
+ORDER BY ticket_id;

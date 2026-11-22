@@ -36,16 +36,16 @@ SELECT n_live_tup, n_dead_tup,
        pg_size_pretty(pg_relation_size('comment_scratch')) AS on_disk
 FROM pg_stat_user_tables WHERE relname = 'comment_scratch';
 
--- VACUUM FULL: the file itself shrinks.
-VACUUM FULL comment_scratch;
+-- REPACK (PostgreSQL 19; VACUUM FULL before it): the file itself shrinks.
+REPACK comment_scratch;
 SELECT pg_size_pretty(pg_relation_size('comment_scratch')) AS on_disk;
 
 DROP TABLE comment_scratch;
 
 -- Measured: every pass reports 120 live / 120 dead at a flat 40 kB — the
 -- VACUUM between passes recycled the dead space, so three full-table
--- rewrites never grew the file. The final VACUUM FULL compacted it to
+-- rewrites never grew the file. The final REPACK compacted it to
 -- 24 kB. The two-sentence moral: plain VACUUM reclaims dead versions for
--- REUSE (n_dead_tup to 0, size flat) while only VACUUM FULL returns bytes
+-- REUSE (n_dead_tup to 0, size flat) while only REPACK returns bytes
 -- to the filesystem; the number autovacuum keeps low is n_dead_tup, and
 -- keeping it low DURING churn is exactly why the file never ballooned.

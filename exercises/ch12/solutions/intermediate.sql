@@ -11,15 +11,29 @@ ORDER BY score DESC;
 -- Way 2: the threshold set once for the session, then the % operator.
 SET pg_trgm.similarity_threshold = 0.35;
 
-SELECT full_name,
-       round(similarity(full_name, 'Dimitri Volkof')::numeric, 3) AS score
+SELECT full_name
 FROM agent
-WHERE full_name % 'Dimitri Volkof'
-ORDER BY score DESC;
+WHERE full_name % 'Dimitri Volkof';
+
+-- Both return exactly one agent: Dmitri Volkov, at 0.526.
+
+-- The surname alone scores 0.31 against the full name: under the bar.
+SELECT full_name
+FROM agent
+WHERE full_name % 'Volkof';
+
+-- No rows. Distance has no threshold, so it always answers:
+SELECT full_name,
+       round((full_name <-> 'Volkof')::numeric, 2) AS distance
+FROM agent
+ORDER BY full_name <-> 'Volkof', full_name
+LIMIT 3;
 
 RESET pg_trgm.similarity_threshold;
 
--- Both return exactly one agent: Dmitri Volkov, comfortably clear of the
--- bar. The WHERE version is explicit per query; the SET version is what an
+-- Dmitri Volkov at 0.69, then two agents at 1.00: nothing in common with
+-- the input at all, listed only because LIMIT asked for three.
+--
+-- The WHERE version is explicit per query; the SET version is what an
 -- application configures once at connection time — and it is also what the
 -- trigram INDEX path uses, since % is indexable and similarity() > x is not.

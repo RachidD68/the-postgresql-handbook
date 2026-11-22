@@ -8,6 +8,7 @@
 CREATE FUNCTION fn_customer_status_counts(c_id bigint)
 RETURNS TABLE (status text, tickets bigint)
 LANGUAGE sql
+STABLE
 AS $$
     SELECT status, count(*)
     FROM ticket
@@ -15,6 +16,9 @@ AS $$
     GROUP BY status
     ORDER BY status;
 $$;
+
+-- STABLE: the function reads a table and changes nothing, so it says so
+-- (the chapter's volatility section). Leaving the label off means VOLATILE.
 
 -- Plain call for customer 2 (Northwind Traders):
 SELECT * FROM fn_customer_status_counts(2);

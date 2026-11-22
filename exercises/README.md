@@ -47,15 +47,26 @@ VALUES (1, 'empty.log', 'text/plain', 0, '2026-01-15 09:00:00+00');
 | `ch05/basic` | numeric overflow across the integer family |
 | `ch05/challenge` | uncommitted enum value rejected |
 | `ch06/basic` | named CHECK constraint violation |
-| `ch06/intermediate` | `ON DELETE RESTRICT` refusing a delete |
+| `ch06/intermediate` | exclusion constraint refusing an overlapping window |
 | `ch14/basic` | `1/0` sabotage proving atomicity |
-| `ch14/intermediate` | `SAVEPOINT` recovery after a failed statement |
+| `ch14/intermediate` | `lock_timeout` giving up with `55P03` (two connections, see below) |
 | `ch17/basic` | two flavors of `42501` insufficient privilege |
+| `ch17/intermediate` | `42501` once a reporting view is switched to `security_invoker` |
+| `ch19/challenge` | `42830`: a foreign key that leaves out the partition key |
 
 Run these under `psql` without `ON_ERROR_STOP=1` if you want to see every
 statement execute; with it, psql stops at the first deliberate error, which is
 also a fine way to read them one failure at a time. Either way, the error is the
 answer — not a bug in the file.
+
+`ch14/intermediate` needs two sessions, so it is marked the way Chapter 14's
+own listings are: `-- [A]` and `-- [B]` comments say which session runs each
+step, and `-- [B] expect-error 55P03` declares a step that must fail. Open two
+`psql` windows and run the steps in file order, or let the runner do it:
+
+```
+python tools/run-two-conn.py exercises/ch14/solutions/intermediate.sql
+```
 
 ## The harness
 
@@ -73,7 +84,8 @@ For each `.sql` solution it resets the database to the state in the
 psql and compares the errors raised with the errors declared. A solution passes
 only when every `expect-error` statement fails with exactly that SQLSTATE and
 nothing else fails. One marker covers one statement, and it sits in the comment
-block directly above it. A file that is all comments (a paper or shell
+block directly above it. A two-connection solution runs through
+`tools/run-two-conn.py`, which checks its declared steps. A file that is all comments (a paper or shell
 exercise) is reported as notes only.
 
 The C# solutions (Chapters 21 and 22) are compiled, not run:
