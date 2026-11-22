@@ -41,7 +41,8 @@ public static class TransactionDemo
 
                 await using (var record = new NpgsqlCommand(
                     """
-                    INSERT INTO ticket_event (ticket_id, event_kind, payload, occurred_at)
+                    INSERT INTO ticket_event
+                        (ticket_id, event_kind, payload, occurred_at)
                     SELECT id, 'refund_issued', '{"amount_cents": 4900}',
                            '2026-01-15 09:20:00+00'
                     FROM ticket WHERE reference = $1;

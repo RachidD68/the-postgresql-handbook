@@ -12,7 +12,9 @@ namespace Lumina.Search;
 /// </summary>
 public interface IEmbedder
 {
-    /// <summary>Identifier stored beside every vector this embedder produces.</summary>
+    /// <summary>
+    /// Identifier stored beside every vector this embedder produces.
+    /// </summary>
     string ModelName { get; }
 
     Task<Vector> EmbedAsync(string text, CancellationToken ct = default);

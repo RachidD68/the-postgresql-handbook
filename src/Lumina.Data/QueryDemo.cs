@@ -30,7 +30,8 @@ public static class QueryDemo
                 ? "(awaiting first response)"
                 : reader.GetFieldValue<DateTimeOffset>(3).ToString("u");
 
-            Console.WriteLine($"{reference}  {priority,-6}  {firstResponse}  {subject}");
+            Console.WriteLine(
+                $"{reference}  {priority,-6}  {firstResponse}  {subject}");
         }
     }
 }

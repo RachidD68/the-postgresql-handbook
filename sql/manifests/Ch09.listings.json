@@ -221,7 +221,7 @@
     "slug": "left-join-lateral",
     "run": "exec",
     "chapterState": 9,
-    "lines": 10
+    "lines": 12
   },
   {
     "id": "09-29",

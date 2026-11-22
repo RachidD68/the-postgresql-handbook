@@ -22,14 +22,16 @@ public static class InsertDemo
         command.Parameters.AddWithValue(2L);
         command.Parameters.AddWithValue(2L);
         command.Parameters.AddWithValue("Card declined on enterprise renewal");
-        command.Parameters.AddWithValue("Our renewal payment was declined this morning.");
+        command.Parameters.AddWithValue(
+            "Our renewal payment was declined this morning.");
 
         await using var reader = await command.ExecuteReaderAsync();
         await reader.ReadAsync();
         var id = reader.GetInt64(0);
         var reference = reader.GetString(1);
 
-        Console.WriteLine($"Created ticket {reference} with id {id} in one round trip.");
+        Console.WriteLine(
+            $"Created ticket {reference} with id {id} in one round trip.");
         return (id, reference);
     }
 }

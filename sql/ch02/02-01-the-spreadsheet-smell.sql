@@ -14,8 +14,11 @@ CREATE TABLE helpdesk_sheet (
 
 INSERT INTO helpdesk_sheet VALUES
     ('LUM-1003', 'Invoice shows wrong VAT number',
-     'Fiona O''Brien', 'fiona@harboranalytics.example', 'Sofia Ramos', 'Billing'),
+     'Fiona O''Brien', 'fiona@harboranalytics.example',
+     'Sofia Ramos', 'Billing'),
     ('LUM-1015', 'Updating card details fails with 402',
-     'Fiona O''Brien', 'fiona@harboranalytics.example', 'Sofia Ramos', 'Billing'),
+     'Fiona O''Brien', 'fiona@harboranalytics.example',
+     'Sofia Ramos', 'Billing'),
     ('LUM-1027', 'Printer-friendly view cuts off table',
-     'Fiona O''Brien', 'fiona@harboranalytics.example', 'Marcus Webb', 'Technical Support');
+     'Fiona O''Brien', 'fiona@harboranalytics.example',
+     'Marcus Webb', 'Technical Support');
