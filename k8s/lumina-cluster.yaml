@@ -1,0 +1,87 @@
+# The PostgreSQL Handbook, Appendix G: the Lumina database as a CloudNativePG
+# cluster of three instances (one primary, two streaming standbys), with
+# continuous WAL archiving to the object store in object-store.yaml.
+#
+# Apply object-store.yaml first: it creates the namespace and the Secret.
+
+# The image is the one the companion docker-compose.yml pins: pgvector 0.8.7
+# on PostgreSQL 19, by digest. It goes through an ImageCatalog because the
+# operator reads the PostgreSQL major version from the start of an image tag,
+# and this tag starts with the pgvector version. A catalog states the major
+# version outright.
+apiVersion: postgresql.cnpg.io/v1
+kind: ImageCatalog
+metadata:
+  name: lumina-images
+  namespace: lumina
+spec:
+  images:
+    - major: 19
+      image: pgvector/pgvector:0.8.7-pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
+---
+# Where backups and WAL go. The Barman Cloud plugin reads this resource.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: lumina-store
+  namespace: lumina
+spec:
+  retentionPolicy: "7d"
+  configuration:
+    destinationPath: s3://lumina-backups/
+    endpointURL: http://object-store.lumina.svc:9000
+    s3Credentials:
+      accessKeyId:
+        name: s3-creds
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: s3-creds
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: lumina
+  namespace: lumina
+spec:
+  instances: 3
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ImageCatalog
+    name: lumina-images
+    major: 19
+
+  # The Debian-based image runs PostgreSQL as uid and gid 999. The operator
+  # assumes 26, the id its own images use, unless told otherwise.
+  postgresUID: 999
+  postgresGID: 999
+
+  # initdb on the first instance: an application database and its owner, then
+  # pgvector, created by the superuser while it is still on hand. The operator
+  # generates the owner's password into the Secret lumina-app.
+  bootstrap:
+    initdb:
+      database: lumina
+      owner: lumina
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS vector
+
+  # postgresql.conf belongs to the operator. Settings go here and it rolls
+  # them out, restarting instances one at a time when a setting needs it.
+  postgresql:
+    parameters:
+      shared_buffers: "256MB"
+      log_min_duration_statement: "500ms"
+
+  storage:
+    size: 1Gi
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: lumina-store

@@ -5,7 +5,7 @@
 -- precomputed vectors that cannot be a printed listing, so the chapter's DDL
 -- listings use IF NOT EXISTS and the prose explains why (see Ch23 §2).
 --
--- Verified ONLY against the pgvector/pgvector:pg18 container — the native install
+-- Verified ONLY against the pgvector/pgvector:0.8.7-pg19 container — the native install
 -- on the authoring machine has no pgvector. CLAUDE.md documents the container gate.
 
 CREATE EXTENSION IF NOT EXISTS vector;

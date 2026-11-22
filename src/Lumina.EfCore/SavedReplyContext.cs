@@ -21,7 +21,7 @@ public class SavedReplyContext : DbContext
     public DbSet<SavedReply> SavedReplies => Set<SavedReply>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
-        => options.UseNpgsql("Host=localhost;Database=lumina");
+        => options.UseNpgsql(LuminaDataSource.Shared);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

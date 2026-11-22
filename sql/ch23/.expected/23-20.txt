@@ -1,8 +1,24 @@
- id  |                   title                   | distance
------+-------------------------------------------+----------
-  49 | Print jobs stall in the spooler queue     |    0.104
- 145 | Print jobs stall in the spooler queue     |    0.104
-  97 | Printer jams when feeding multiple sheets |    0.104
- 193 | Printer jams when feeding multiple sheets |    0.106
- 113 | Paper repeatedly stuck in the output tray |    0.108
-(5 rows)
+SELECT 8775
+CREATE INDEX
+SELECT 500
+CREATE VIEW
+BEGIN
+SET
+ ef_search | recall
+-----------+--------
+ 10        |  0.916
+(1 row)
+
+SET
+ ef_search | recall
+-----------+--------
+ 40        |  0.966
+(1 row)
+
+SET
+ ef_search | recall
+-----------+--------
+ 200       |  0.988
+(1 row)
+
+COMMIT

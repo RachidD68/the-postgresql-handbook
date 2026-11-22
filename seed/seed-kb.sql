@@ -14,7 +14,7 @@
 -- relational (ticket_id), documentary (metadata), lexical (search_tsv) and
 -- semantic (embedding) at once: Chapter 11's promise, discharged in schema.
 --
--- Requires: State(23) on the pgvector/pgvector:pg18 container (Ch23 gate).
+-- Requires: State(23) on the pgvector/pgvector:0.8.7-pg19 container (Ch23 gate).
 
 SET search_path = lumina, public;
 TRUNCATE lumina.kb_article RESTART IDENTITY;

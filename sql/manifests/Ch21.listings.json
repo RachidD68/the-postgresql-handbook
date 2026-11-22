@@ -54,5 +54,13 @@
     "expect": "illustrative",
     "chapterState": 21,
     "lines": 3
+  },
+  {
+    "id": "21-19",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 21,
+    "lines": 4
   }
 ]

@@ -1,0 +1,95 @@
+# The PostgreSQL Handbook, Appendix G: an S3-compatible object store inside
+# the cluster, for backups and archived WAL.
+#
+# RustFS is the store the Barman Cloud plugin's documentation uses for local
+# testing. One pod with one small volume is enough for a lab and nothing more:
+# in production the bucket lives outside the cluster it protects (Amazon S3,
+# Azure Blob Storage, Google Cloud Storage), because a backup that dies with
+# the cluster is not a backup.
+#
+# The credentials are lab values, in the open like the compose file's
+# password. The Secret gives the same pair to RustFS (as its root account)
+# and to the Barman Cloud plugin (through the ObjectStore in
+# lumina-cluster.yaml).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lumina
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: s3-creds
+  namespace: lumina
+stringData:
+  ACCESS_KEY_ID: lumina
+  ACCESS_SECRET_KEY: lumina-backup-secret
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: object-store-data
+  namespace: lumina
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: object-store
+  namespace: lumina
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: object-store
+  template:
+    metadata:
+      labels:
+        app: object-store
+    spec:
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: rustfs
+          image: rustfs/rustfs:1.0.6@sha256:ee717072290bec9b11abfc0365f8310b00df1cd9b3639943edae47bdef05044a
+          env:
+            - name: RUSTFS_VOLUMES
+              value: /data
+            - name: RUSTFS_ADDRESS
+              value: ":9000"
+            - name: RUSTFS_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: { name: s3-creds, key: ACCESS_KEY_ID }
+            - name: RUSTFS_SECRET_KEY
+              valueFrom:
+                secretKeyRef: { name: s3-creds, key: ACCESS_SECRET_KEY }
+          ports:
+            - containerPort: 9000
+          readinessProbe:
+            tcpSocket: { port: 9000 }
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: object-store-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: object-store
+  namespace: lumina
+spec:
+  selector:
+    app: object-store
+  ports:
+    - port: 9000
+      targetPort: 9000

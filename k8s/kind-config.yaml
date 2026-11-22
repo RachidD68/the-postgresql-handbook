@@ -1,0 +1,19 @@
+# The PostgreSQL Handbook, Appendix G: a four-node kind cluster.
+#
+# One control plane and three workers, so each of the three PostgreSQL
+# instances gets a node of its own and losing a node means losing one
+# instance, as it would in a real cluster. The node image is pinned by tag
+# and digest; it is the default of kind 0.33.
+#
+#   kind create cluster --name lumina-k8s --config k8s/kind-config.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5

@@ -11,8 +11,10 @@ namespace Lumina.EfCore;
 public class LuminaDbContext : DbContext
 {
     private readonly bool _logSql;
+    private readonly bool _retry;
 
-    public LuminaDbContext(bool logSql = false) => _logSql = logSql;
+    public LuminaDbContext(bool logSql = false, bool retry = false)
+        => (_logSql, _retry) = (logSql, retry);
 
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<Customer> Customers => Set<Customer>();
@@ -21,12 +23,13 @@ public class LuminaDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
-        // Never a password in code: PGPASSWORD / pgpass.conf supply it,
-        // exactly as they did for psql in Chapter 1.
-        var dsn = Environment.GetEnvironmentVariable("LUMINA_DSN")
-                  ?? "Host=localhost;Username=postgres;Database=lumina";
-        options.UseNpgsql(dsn,
-            o => o.MapEnum<TicketPriority>("ticket_priority", "lumina"));
+        // The shared data source, not a connection string: one pool for
+        // both lanes. MapEnum is declared on both sides of the hand-off.
+        options.UseNpgsql(LuminaDataSource.Shared, o =>
+        {
+            o.MapEnum<TicketPriority>("ticket_priority", "lumina");
+            if (_retry) o.EnableRetryOnFailure();
+        });
         if (_logSql)
             options.LogTo(Console.WriteLine, LogLevel.Information);
     }

@@ -1,0 +1,11 @@
+ id  |                     title                     | vec | lex | rrf_score
+-----+-----------------------------------------------+-----+-----+-----------
+   1 | Printer jams when feeding multiple sheets     |   7 |   1 |     0.625
+  33 | Document feeder grabs several pages at once   |   1 |     |     0.500
+  97 | Printer jams when feeding multiple sheets     |   4 |   3 |     0.450
+  81 | Printer driver missing after a Windows update |   9 |   2 |     0.433
+  49 | Print jobs stall in the spooler queue         |   2 |     |     0.333
+ 193 | Printer jams when feeding multiple sheets     |   5 |   5 |     0.333
+ 177 | Printer driver missing after a Windows update |   8 |   4 |     0.311
+ 145 | Print jobs stall in the spooler queue         |   3 |     |     0.250
+(8 rows)

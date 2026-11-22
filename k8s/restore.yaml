@@ -1,0 +1,45 @@
+# The PostgreSQL Handbook, Appendix G: the restore drill.
+#
+# A restore never overwrites a running cluster. It is a NEW Cluster whose
+# bootstrap is "recover from that object store" instead of "run initdb": the
+# operator fetches the latest base backup of the server named lumina, replays
+# the archived WAL to the end, and promotes the result. One instance is
+# enough to prove the backup.
+#
+# This cluster has no plugins section, so it archives nothing itself and
+# cannot damage the archive it was restored from.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: lumina-restore
+  namespace: lumina
+spec:
+  instances: 1
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ImageCatalog
+    name: lumina-images
+    major: 19
+  postgresUID: 999
+  postgresGID: 999
+
+  bootstrap:
+    recovery:
+      source: lumina-archive
+      database: lumina
+      owner: lumina
+      # For point-in-time recovery, name the moment (Chapter 18's
+      # recovery_target_time):
+      # recoveryTarget:
+      #   targetTime: "2026-11-22 21:39:00+00"
+
+  externalClusters:
+    - name: lumina-archive
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: lumina-store
+          serverName: lumina
+
+  storage:
+    size: 1Gi

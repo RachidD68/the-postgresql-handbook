@@ -102,5 +102,21 @@
     "expect": "illustrative",
     "chapterState": 22,
     "lines": 9
+  },
+  {
+    "id": "22-20",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 22,
+    "lines": 11
+  },
+  {
+    "id": "22-21",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 22,
+    "lines": 3
   }
 ]

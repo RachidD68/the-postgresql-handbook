@@ -1,0 +1,32 @@
+# The PostgreSQL Handbook, Appendix G: backups of the Lumina cluster.
+#
+# A Backup is one base backup, taken now. A ScheduledBackup is the standing
+# order: this one runs every night at 02:00 (the schedule has six fields, the
+# first being seconds). WAL archiving, switched on in lumina-cluster.yaml,
+# fills the gaps between base backups; together they give point-in-time
+# recovery.
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: lumina-first
+  namespace: lumina
+spec:
+  cluster:
+    name: lumina
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: lumina-nightly
+  namespace: lumina
+spec:
+  schedule: "0 0 2 * * *"
+  backupOwnerReference: self
+  cluster:
+    name: lumina
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

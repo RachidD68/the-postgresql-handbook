@@ -1,0 +1,11 @@
+CREATE INDEX
+                                QUERY PLAN
+---------------------------------------------------------------------------
+ Limit
+   InitPlan expr_1
+     ->  Limit
+           ->  Index Scan using kb_article_pkey on kb_article kb_article_1
+                 Filter: (title ~~ 'Document feeder%'::text)
+   ->  Index Scan using kb_article_billing_hnsw on kb_article
+         Order By: (embedding <=> (InitPlan expr_1).col1)
+(7 rows)

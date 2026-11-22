@@ -52,7 +52,7 @@ Every SQL listing in this repository is real, executable SQL. Each one runs agai
 | 22 | Gateway: PostgreSQL with EF Core | V |
 | 23 | Gateway: PostgreSQL as an AI Database with pgvector | V |
 
-Five appendices follow: a native installation guide, a psql survival guide, the SQL style guide every listing obeys, worked solutions to all 69 exercises, and a reference for what changed between PostgreSQL 17 and 19. A page-numbered index closes the book.
+Seven appendices follow: a native installation guide, a psql survival guide, the SQL style guide every listing obeys, worked solutions to all 69 exercises, a reference for what changed between PostgreSQL 17 and 19, a guide to upgrading and configuring a production server, and PostgreSQL on managed services and on Kubernetes. A page-numbered index closes the book.
 
 ---
 
@@ -62,7 +62,7 @@ Five appendices follow: a native installation guide, a psql survival guide, the 
 
 - **PostgreSQL 19** (the book's output was captured on 19.0), via the provided Docker image or natively installed. The image is `pgvector/pgvector:0.8.7-pg19`, pinned by digest in `docker-compose.yml`:
   `pgvector/pgvector:0.8.7-pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5`
-- **.NET 10** / **C# 14** for the three companion projects behind Chapters 21–23 (Npgsql, EF Core, pgvector)
+- **.NET 10** / **C# 14** for the three companion projects behind Chapters 21–23 (Npgsql, EF Core, pgvector), plus a Testcontainers test project for Chapter 21
 - `psql` for everything else — no ORM, no framework, until Chapter 21
 
 > The first twenty chapters need nothing but PostgreSQL itself and a terminal. This is a SQL-first book: the C# in Chapters 21–23 connects the fluency you've already built to your application, it doesn't teach C#.
@@ -154,7 +154,7 @@ dotnet run --project src/Lumina.Search        # Chapter 23: pgvector hybrid sear
 
 | Path | What it is |
 |---|---|
-| `docker-compose.yml` | PostgreSQL 19 (`pgvector/pgvector:0.8.7-pg19`, pinned by digest) + pgAdmin (`dpage/pgadmin4:9`), both published on `127.0.0.1` only — the Chapter 1 environment |
+| `docker-compose.yml` | PostgreSQL 19 (`pgvector/pgvector:0.8.7-pg19`, pinned by digest) + pgAdmin (`dpage/pgadmin4:9`), both published on `127.0.0.1` only — the Chapter 1 environment. Two opt-in profiles for Chapter 20: `replica` (a streaming standby) and `pooler` (PgBouncer) |
 | `.env.example` | The compose defaults (ports, passwords, pgAdmin login). Copy to `.env` to override them |
 | `schema/` | `010-core-schema.sql` (Chapter 2, frozen once shipped) plus additive migrations, one per schema-changing chapter |
 | `seed/` | Deterministic data: `seed-core.sql` (the 40 tickets the book narrates), `seed-bulk.sql` (80k tickets for the performance chapters) |
@@ -162,9 +162,10 @@ dotnet run --project src/Lumina.Search        # Chapter 23: pgvector hybrid sear
 | `sql/manifests/` | **Generated** — the listing manifest per chapter, kept in sync with the book at render time |
 | `exercises/chNN/solutions/` | Worked solutions (basic / intermediate / challenge) for all 69 exercises |
 | `scripts/` | `reset-to-chapter.ps1 -Chapter N` (Windows) / `reset-to-chapter.sh N` (macOS/Linux) — rebuild the database to the state chapter N expects |
-| `tools/` | The verification harness (`verify-listings.ps1`) and its companions — output capture (`capture-output.ps1`), output normalisation, and the two-connection runner Chapter 14 describes |
-| `src/` | The three-project C# solution for Chapters 21–23: `Lumina.Data` (Npgsql), `Lumina.EfCore` (EF Core), `Lumina.Search` (pgvector) |
-| `config/` | `book-settings.conf`, the planner settings the book's `EXPLAIN` output was captured under, and `pgadmin-servers.json`, which pre-registers the database in pgAdmin |
+| `tools/` | The verification harness (`verify-listings.ps1`) and its companions — output capture (`capture-output.ps1`), output normalisation, and the two-connection runner Chapter 14 describes. Also the drills: `ch18-pitr-drill.ps1` (point-in-time recovery), `ch20-failover-drill.ps1` (manual failover) and `appf-upgrade-drill.ps1` (pg_upgrade 18 → 19, Appendix F) |
+| `src/` | The C# solution for Chapters 21–23: `Lumina.Data` (Npgsql), `Lumina.EfCore` (EF Core), `Lumina.Search` (pgvector), and `Lumina.Data.Tests` (Testcontainers integration test) |
+| `config/` | `book-settings.conf`, the planner settings the book's `EXPLAIN` output was captured under, and `pgadmin-servers.json`, which pre-registers the database in pgAdmin; `pgbouncer.ini` and its user list for the `pooler` profile |
+| `k8s/` | Appendix G's CloudNativePG lab: a kind cluster, the pinned operator install, the Lumina `Cluster`, backups to an in-cluster object store, and a restore |
 
 ## Chapter state
 

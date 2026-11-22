@@ -1,4 +1,4 @@
--- Listing 23.23 — The PostgreSQL Handbook
+-- Listing 23.28 — The PostgreSQL Handbook
 -- Generated from Book/chapters/Ch23/render.js — DO NOT EDIT BY HAND
 -- Requires: scripts/reset-to-chapter.ps1 -Chapter 23
 SELECT embedding AS qv
