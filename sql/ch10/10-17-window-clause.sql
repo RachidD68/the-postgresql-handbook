@@ -9,6 +9,6 @@ SELECT a.full_name,
              sum(count(t.resolution_minutes)) OVER (), 1) AS share_pct
 FROM agent AS a
 LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
-GROUP BY a.full_name
+GROUP BY a.id
 WINDOW by_output AS (ORDER BY count(t.resolution_minutes) DESC)
 ORDER BY resolved DESC, a.full_name;

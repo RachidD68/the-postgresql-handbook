@@ -1,0 +1,9 @@
+CREATE TABLE
+INSERT 0 3
+ level | full_name | is_cycle |       path
+-------+-----------+----------+-------------------
+     1 | Ben       | f        | {(2)}
+     2 | Ana       | f        | {(2),(1)}
+     3 | Chidi     | f        | {(2),(1),(3)}
+     4 | Ben       | t        | {(2),(1),(3),(2)}
+(4 rows)

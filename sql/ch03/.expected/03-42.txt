@@ -1,0 +1,6 @@
+ id |  name   |                description
+----+---------+-------------------------------------------
+  3 | invoice | Invoice contents, delivery, and tax lines
+(1 row)
+
+INSERT 0 1

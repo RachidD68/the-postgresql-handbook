@@ -5,6 +5,6 @@ SELECT c.company_name, count(*) AS tickets_filed
 FROM ticket AS t
 JOIN customer AS c ON c.id = t.customer_id
 WHERE c.plan = 'enterprise'
-GROUP BY c.company_name
+GROUP BY c.id
 HAVING count(*) >= 4
 ORDER BY tickets_filed DESC, c.company_name;

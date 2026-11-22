@@ -1,0 +1,10 @@
+ reference | priority |   agent
+-----------+----------+------------
+ LUM-1031  | high     | 2
+ LUM-1033  | normal   | 6
+ LUM-1034  | high     | 1
+ LUM-1036  | urgent   | unassigned
+ LUM-1037  | normal   | 2
+ LUM-1039  | high     | unassigned
+ LUM-1040  | low      | 6
+(7 rows)

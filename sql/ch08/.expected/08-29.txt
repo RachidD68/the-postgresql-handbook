@@ -1,7 +1,7 @@
- priority | promised | tickets | breached | never_answered
-----------+----------+---------+----------+----------------
- urgent   |       30 |       5 |        0 |              1
- high     |       60 |      10 |        1 |              1
- normal   |      240 |      15 |        4 |              0
- low      |      480 |      10 |        5 |              0
+       team        | tickets | avg_minutes
+-------------------+---------+-------------
+ Billing           |      12 |        2002
+ Onboarding        |       7 |        1419
+ Technical Support |      21 |        3693
+ ALL TEAMS         |      40 |        2713
 (4 rows)

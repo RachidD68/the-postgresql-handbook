@@ -6,7 +6,7 @@ SELECT tm.name AS team, count(*) AS tickets
 FROM ticket AS t
 JOIN team AS tm ON tm.id = t.team_id
 JOIN ticket_tag AS tt ON tt.ticket_id = t.id
-GROUP BY tm.name
+GROUP BY tm.id
 ORDER BY tm.name;
 
 -- Honest: count distinct tickets, whatever the grain got multiplied to.
@@ -14,5 +14,5 @@ SELECT tm.name AS team, count(DISTINCT t.id) AS tickets
 FROM ticket AS t
 JOIN team AS tm ON tm.id = t.team_id
 JOIN ticket_tag AS tt ON tt.ticket_id = t.id
-GROUP BY tm.name
+GROUP BY tm.id
 ORDER BY tm.name;

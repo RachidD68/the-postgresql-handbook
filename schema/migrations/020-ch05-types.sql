@@ -7,7 +7,7 @@
 -- it with a CHECK constraint instead, so the book shows both strategies side
 -- by side on the same table.
 --
--- Matches listings 05-14 and 05-15 in Book/chapters/Ch05 exactly (bare names,
+-- Matches listings 05-20 and 05-21 in Book/chapters/Ch05 exactly (bare names,
 -- resolved by the database-pinned search_path, per Appendix C rule 11).
 
 CREATE TYPE ticket_priority AS ENUM ('low', 'normal', 'high', 'urgent');

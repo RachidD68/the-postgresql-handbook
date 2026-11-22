@@ -60,10 +60,10 @@
   {
     "id": "05-08",
     "kind": "sql",
-    "slug": "one-instant-two-clocks",
+    "slug": "collation-decides-order",
     "run": "exec",
     "chapterState": 5,
-    "lines": 7
+    "lines": 2
   },
   {
     "id": "05-09",
@@ -71,15 +71,15 @@
     "slug": null,
     "expect": "match",
     "chapterState": 5,
-    "lines": 13
+    "lines": 4
   },
   {
     "id": "05-10",
     "kind": "sql",
-    "slug": "boolean-meets-null",
-    "run": "exec",
+    "slug": "nondeterministic-collation",
+    "run": "fragment",
     "chapterState": 5,
-    "lines": 2
+    "lines": 8
   },
   {
     "id": "05-11",
@@ -87,10 +87,42 @@
     "slug": null,
     "expect": "match",
     "chapterState": 5,
-    "lines": 4
+    "lines": 5
   },
   {
     "id": "05-12",
+    "kind": "sql",
+    "slug": "one-instant-two-clocks",
+    "run": "exec",
+    "chapterState": 5,
+    "lines": 7
+  },
+  {
+    "id": "05-13",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 5,
+    "lines": 13
+  },
+  {
+    "id": "05-14",
+    "kind": "sql",
+    "slug": "boolean-meets-null",
+    "run": "exec",
+    "chapterState": 5,
+    "lines": 2
+  },
+  {
+    "id": "05-15",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 5,
+    "lines": 4
+  },
+  {
+    "id": "05-16",
     "kind": "sql",
     "slug": "uuid-mint",
     "run": "exec",
@@ -98,7 +130,7 @@
     "lines": 2
   },
   {
-    "id": "05-13",
+    "id": "05-17",
     "kind": "psql-output",
     "slug": null,
     "expect": "illustrative",
@@ -106,7 +138,23 @@
     "lines": 4
   },
   {
-    "id": "05-14",
+    "id": "05-18",
+    "kind": "sql",
+    "slug": "uuidv7-leaks-time",
+    "run": "exec",
+    "chapterState": 5,
+    "lines": 2
+  },
+  {
+    "id": "05-19",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 5,
+    "lines": 4
+  },
+  {
+    "id": "05-20",
     "kind": "sql",
     "slug": "create-enum",
     "run": "exec",
@@ -114,7 +162,7 @@
     "lines": 1
   },
   {
-    "id": "05-15",
+    "id": "05-21",
     "kind": "sql",
     "slug": "alter-using",
     "run": "exec",
@@ -122,7 +170,7 @@
     "lines": 3
   },
   {
-    "id": "05-16",
+    "id": "05-22",
     "kind": "sql",
     "slug": "semantic-order",
     "run": "exec",
@@ -130,7 +178,7 @@
     "lines": 4
   },
   {
-    "id": "05-17",
+    "id": "05-23",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -138,7 +186,7 @@
     "lines": 10
   },
   {
-    "id": "05-18",
+    "id": "05-24",
     "kind": "sql",
     "slug": "enum-rejects",
     "run": "skip",
@@ -147,7 +195,7 @@
     "lines": 1
   },
   {
-    "id": "05-19",
+    "id": "05-25",
     "kind": "sql",
     "slug": "enum-range",
     "run": "exec",
@@ -155,7 +203,7 @@
     "lines": 1
   },
   {
-    "id": "05-20",
+    "id": "05-26",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -163,7 +211,16 @@
     "lines": 4
   },
   {
-    "id": "05-21",
+    "id": "05-27",
+    "kind": "sql",
+    "slug": "domain-with-check",
+    "run": "skip",
+    "expectError": "23514",
+    "chapterState": 5,
+    "lines": 16
+  },
+  {
+    "id": "05-28",
     "kind": "sql",
     "slug": "array-unnest",
     "run": "exec",
@@ -171,7 +228,7 @@
     "lines": 1
   },
   {
-    "id": "05-22",
+    "id": "05-29",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
@@ -179,7 +236,15 @@
     "lines": 6
   },
   {
-    "id": "05-23",
+    "id": "05-30",
+    "kind": "sql",
+    "slug": "equals-any-array",
+    "run": "exec",
+    "chapterState": 5,
+    "lines": 3
+  },
+  {
+    "id": "05-31",
     "kind": "sql",
     "slug": "range-operators",
     "run": "exec",
@@ -187,11 +252,27 @@
     "lines": 7
   },
   {
-    "id": "05-24",
+    "id": "05-32",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
     "chapterState": 5,
     "lines": 4
+  },
+  {
+    "id": "05-33",
+    "kind": "sql",
+    "slug": "serial-to-identity",
+    "run": "exec",
+    "chapterState": 5,
+    "lines": 18
+  },
+  {
+    "id": "05-34",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 5,
+    "lines": 22
   }
 ]

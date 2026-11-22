@@ -1,0 +1,4 @@
+ open_tickets | unassigned | pct_unassigned
+--------------+------------+----------------
+            0 |          0 |
+(1 row)

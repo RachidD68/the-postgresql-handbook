@@ -1,9 +1,6 @@
-CREATE TABLE
-INSERT 0 3
-TRUNCATE TABLE
- id
-----
-  1
+ ticket_id | tag_id
+-----------+--------
+        40 |     10
 (1 row)
 
-INSERT 0 1
+DELETE 1

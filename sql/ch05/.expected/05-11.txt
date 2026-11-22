@@ -1,4 +1,5 @@
- and_result | or_result
-------------+-----------
-            | t
+CREATE COLLATION
+ plain_text | with_collation | with_citext
+------------+----------------+-------------
+ f          | t              | t
 (1 row)

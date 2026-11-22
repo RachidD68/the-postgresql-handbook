@@ -146,10 +146,10 @@
   {
     "id": "10-19",
     "kind": "sql",
-    "slug": "union-populations",
+    "slug": "top-agent-per-month",
     "run": "exec",
     "chapterState": 10,
-    "lines": 4
+    "lines": 19
   },
   {
     "id": "10-20",
@@ -157,15 +157,15 @@
     "slug": null,
     "expect": "match",
     "chapterState": 10,
-    "lines": 12
+    "lines": 5
   },
   {
     "id": "10-21",
     "kind": "sql",
-    "slug": "intersect-except",
+    "slug": "top-agent-with-ties",
     "run": "exec",
     "chapterState": 10,
-    "lines": 9
+    "lines": 18
   },
   {
     "id": "10-22",
@@ -173,31 +173,31 @@
     "slug": null,
     "expect": "match",
     "chapterState": 10,
-    "lines": 14
+    "lines": 7
   },
   {
     "id": "10-23",
     "kind": "sql",
-    "slug": "capstone-correlated",
+    "slug": "union-populations",
     "run": "exec",
     "chapterState": 10,
-    "lines": 13
+    "lines": 4
   },
   {
     "id": "10-24",
-    "kind": "sql",
-    "slug": "capstone-groupby",
-    "run": "exec",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
     "chapterState": 10,
-    "lines": 14
+    "lines": 12
   },
   {
     "id": "10-25",
     "kind": "sql",
-    "slug": "capstone-windows",
+    "slug": "intersect-except",
     "run": "exec",
     "chapterState": 10,
-    "lines": 11
+    "lines": 9
   },
   {
     "id": "10-26",
@@ -205,10 +205,42 @@
     "slug": null,
     "expect": "match",
     "chapterState": 10,
-    "lines": 9
+    "lines": 14
   },
   {
     "id": "10-27",
+    "kind": "sql",
+    "slug": "capstone-correlated",
+    "run": "exec",
+    "chapterState": 10,
+    "lines": 13
+  },
+  {
+    "id": "10-28",
+    "kind": "sql",
+    "slug": "capstone-groupby",
+    "run": "exec",
+    "chapterState": 10,
+    "lines": 14
+  },
+  {
+    "id": "10-29",
+    "kind": "sql",
+    "slug": "capstone-windows",
+    "run": "exec",
+    "chapterState": 10,
+    "lines": 11
+  },
+  {
+    "id": "10-30",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 10,
+    "lines": 9
+  },
+  {
+    "id": "10-31",
     "kind": "sql",
     "slug": "capstone-trend",
     "run": "exec",
@@ -216,7 +248,7 @@
     "lines": 13
   },
   {
-    "id": "10-28",
+    "id": "10-32",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",

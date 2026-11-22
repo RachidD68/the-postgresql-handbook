@@ -1,0 +1,21 @@
+BEGIN
+SELECT 1
+ALTER TABLE
+ same_file
+-----------
+ t
+(1 row)
+
+ALTER TABLE
+ same_file
+-----------
+ t
+(1 row)
+
+ALTER TABLE
+ same_file
+-----------
+ f
+(1 row)
+
+ROLLBACK

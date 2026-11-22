@@ -1,0 +1,7 @@
+ merge_action | id |  name   |              description
+--------------+----+---------+---------------------------------------
+ UPDATE       |  6 | webhook | Outbound webhook delivery and retries
+ INSERT       | 35 | webinar | Live training sessions
+(2 rows)
+
+MERGE 2

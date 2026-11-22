@@ -7,7 +7,7 @@ SELECT tm.name AS team,
        sum(CASE WHEN t.status = 'closed' THEN 1 ELSE 0 END) AS closed
 FROM ticket AS t
 JOIN team AS tm ON tm.id = t.team_id
-GROUP BY tm.name
+GROUP BY tm.id
 ORDER BY tm.name;
 
 -- The modern form: each aggregate carries its own WHERE.
@@ -18,5 +18,5 @@ SELECT tm.name AS team,
        avg(t.satisfaction) FILTER (WHERE t.status = 'closed')  AS avg_score
 FROM ticket AS t
 JOIN team AS tm ON tm.id = t.team_id
-GROUP BY tm.name
+GROUP BY tm.id
 ORDER BY tm.name;

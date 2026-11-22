@@ -1,6 +1,6 @@
 -- Solution to Exercise 5.3 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 5,
---              then sql/ch05/05-14-create-enum.sql and 05-15-alter-using.sql
+--              then sql/ch05/05-20-create-enum.sql and 05-21-alter-using.sql
 --              (the chapter's own enum conversion).
 
 -- Inside a transaction, the new value exists but cannot be used yet:

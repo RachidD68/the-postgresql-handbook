@@ -4,5 +4,5 @@
 SELECT a.full_name AS agent, count(t.id) AS assigned_tickets
 FROM agent AS a
 LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
-GROUP BY a.full_name
+GROUP BY a.id
 ORDER BY assigned_tickets DESC, agent;

@@ -1,10 +1,9 @@
-       chart
--------------------
- Priya Nair
- Sofia Ramos
- Amara Diallo
-     Marcus Webb
-     Dmitri Volkov
-     Leo Tanaka
-     Zara Ahmed
-(7 rows)
+ deleted | still_visible
+---------+---------------
+      56 |           121
+(1 row)
+
+ afterwards
+------------
+         65
+(1 row)

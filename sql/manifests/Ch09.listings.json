@@ -154,10 +154,10 @@
   {
     "id": "09-20",
     "kind": "sql",
-    "slug": "recursive-thread",
-    "run": "exec",
+    "slug": "archive-move",
+    "run": "fragment",
     "chapterState": 9,
-    "lines": 12
+    "lines": 16
   },
   {
     "id": "09-21",
@@ -170,10 +170,10 @@
   {
     "id": "09-22",
     "kind": "sql",
-    "slug": "recursive-org-chart",
-    "run": "exec",
+    "slug": "same-snapshot",
+    "run": "fragment",
     "chapterState": 9,
-    "lines": 12
+    "lines": 9
   },
   {
     "id": "09-23",
@@ -181,15 +181,15 @@
     "slug": null,
     "expect": "match",
     "chapterState": 9,
-    "lines": 10
+    "lines": 9
   },
   {
     "id": "09-24",
     "kind": "sql",
-    "slug": "cycle-guard",
-    "run": "fragment",
+    "slug": "recursive-thread",
+    "run": "exec",
     "chapterState": 9,
-    "lines": 11
+    "lines": 12
   },
   {
     "id": "09-25",
@@ -197,15 +197,15 @@
     "slug": null,
     "expect": "match",
     "chapterState": 9,
-    "lines": 7
+    "lines": 6
   },
   {
     "id": "09-26",
     "kind": "sql",
-    "slug": "lateral-top-three",
+    "slug": "recursive-org-chart",
     "run": "exec",
     "chapterState": 9,
-    "lines": 11
+    "lines": 12
   },
   {
     "id": "09-27",
@@ -213,10 +213,74 @@
     "slug": null,
     "expect": "match",
     "chapterState": 9,
-    "lines": 15
+    "lines": 10
   },
   {
     "id": "09-28",
+    "kind": "sql",
+    "slug": "search-depth-first",
+    "run": "exec",
+    "chapterState": 9,
+    "lines": 12
+  },
+  {
+    "id": "09-29",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 9,
+    "lines": 10
+  },
+  {
+    "id": "09-30",
+    "kind": "sql",
+    "slug": "cycle-guard",
+    "run": "fragment",
+    "chapterState": 9,
+    "lines": 11
+  },
+  {
+    "id": "09-31",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 9,
+    "lines": 7
+  },
+  {
+    "id": "09-32",
+    "kind": "sql",
+    "slug": "cycle-clause",
+    "run": "fragment",
+    "chapterState": 9,
+    "lines": 16
+  },
+  {
+    "id": "09-33",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 9,
+    "lines": 9
+  },
+  {
+    "id": "09-34",
+    "kind": "sql",
+    "slug": "lateral-top-three",
+    "run": "exec",
+    "chapterState": 9,
+    "lines": 11
+  },
+  {
+    "id": "09-35",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 9,
+    "lines": 15
+  },
+  {
+    "id": "09-36",
     "kind": "sql",
     "slug": "left-join-lateral",
     "run": "exec",
@@ -224,7 +288,7 @@
     "lines": 12
   },
   {
-    "id": "09-29",
+    "id": "09-37",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",

@@ -1,14 +1,7 @@
- customer_id
--------------
-           2
-           4
-           5
-(3 rows)
-
- customer_id
--------------
-           1
-           7
-           8
-          10
+  month_of  |  full_name   | resolved
+------------+--------------+----------
+ 2025-11-01 | Amara Diallo |        3
+ 2025-11-01 | Priya Nair   |        3
+ 2025-11-01 | Sofia Ramos  |        3
+ 2025-12-01 | Amara Diallo |        3
 (4 rows)

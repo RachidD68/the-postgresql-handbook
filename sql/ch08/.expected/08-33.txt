@@ -1,0 +1,6 @@
+       team        | usual_priority | usual_channel
+-------------------+----------------+---------------
+ Billing           | normal         | email
+ Onboarding        | low            | web
+ Technical Support | normal         | email
+(3 rows)

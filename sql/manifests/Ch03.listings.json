@@ -180,13 +180,29 @@
   {
     "id": "03-23",
     "kind": "sql",
+    "slug": "begin-check-rollback",
+    "run": "exec",
+    "chapterState": 3,
+    "lines": 11
+  },
+  {
+    "id": "03-24",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 7
+  },
+  {
+    "id": "03-25",
+    "kind": "sql",
     "slug": "delete-with-where",
     "run": "fragment",
     "chapterState": 3,
     "lines": 2
   },
   {
-    "id": "03-24",
+    "id": "03-26",
     "kind": "sql",
     "slug": "orphaned-comments",
     "run": "fragment",
@@ -194,36 +210,20 @@
     "lines": 6
   },
   {
-    "id": "03-25",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "match",
-    "chapterState": 3,
-    "lines": 5
-  },
-  {
-    "id": "03-26",
-    "kind": "sql",
-    "slug": "insert-returning",
-    "run": "fragment",
-    "chapterState": 3,
-    "lines": 3
-  },
-  {
     "id": "03-27",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
     "chapterState": 3,
-    "lines": 6
+    "lines": 5
   },
   {
     "id": "03-28",
     "kind": "sql",
-    "slug": "update-returning",
+    "slug": "insert-returning",
     "run": "fragment",
     "chapterState": 3,
-    "lines": 5
+    "lines": 3
   },
   {
     "id": "03-29",
@@ -236,10 +236,10 @@
   {
     "id": "03-30",
     "kind": "sql",
-    "slug": "delete-returning",
+    "slug": "update-returning",
     "run": "fragment",
     "chapterState": 3,
-    "lines": 3
+    "lines": 5
   },
   {
     "id": "03-31",
@@ -252,13 +252,143 @@
   {
     "id": "03-32",
     "kind": "sql",
+    "slug": "delete-returning",
+    "run": "fragment",
+    "chapterState": 3,
+    "lines": 3
+  },
+  {
+    "id": "03-33",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 6
+  },
+  {
+    "id": "03-34",
+    "kind": "sql",
+    "slug": "returning-old-new",
+    "run": "fragment",
+    "chapterState": 3,
+    "lines": 4
+  },
+  {
+    "id": "03-35",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 6
+  },
+  {
+    "id": "03-36",
+    "kind": "sql",
+    "slug": "duplicate-tag-name",
+    "run": "skip",
+    "expectError": "23505",
+    "chapterState": 3,
+    "lines": 3
+  },
+  {
+    "id": "03-37",
+    "kind": "sql",
+    "slug": "on-conflict-do-nothing",
+    "run": "fragment",
+    "chapterState": 3,
+    "lines": 3
+  },
+  {
+    "id": "03-38",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 1
+  },
+  {
+    "id": "03-39",
+    "kind": "sql",
+    "slug": "on-conflict-do-update",
+    "run": "fragment",
+    "chapterState": 3,
+    "lines": 7
+  },
+  {
+    "id": "03-40",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 7
+  },
+  {
+    "id": "03-41",
+    "kind": "sql",
+    "slug": "on-conflict-do-update-where",
+    "run": "fragment",
+    "chapterState": 3,
+    "lines": 8
+  },
+  {
+    "id": "03-42",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 6
+  },
+  {
+    "id": "03-43",
+    "kind": "sql",
+    "slug": "no-arbiter",
+    "run": "skip",
+    "expectError": "42P10",
+    "chapterState": 3,
+    "lines": 4
+  },
+  {
+    "id": "03-44",
+    "kind": "sql",
+    "slug": "on-conflict-do-select",
+    "run": "fragment",
+    "chapterState": 3,
+    "lines": 4
+  },
+  {
+    "id": "03-45",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 6
+  },
+  {
+    "id": "03-46",
+    "kind": "sql",
+    "slug": "merge-tags",
+    "run": "fragment",
+    "chapterState": 3,
+    "lines": 13
+  },
+  {
+    "id": "03-47",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 3,
+    "lines": 7
+  },
+  {
+    "id": "03-48",
+    "kind": "sql",
     "slug": "truncate-vs-delete",
     "run": "fragment",
     "chapterState": 3,
     "lines": 13
   },
   {
-    "id": "03-33",
+    "id": "03-49",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",
