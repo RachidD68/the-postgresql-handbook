@@ -1,10 +1,10 @@
-# pgpass-env.ps1 — make the user's pgpass.conf visible to tools that can't read it.
+# pgpass-env.ps1 - make the user's pgpass.conf visible to tools that can't read it.
 #
 # Windows Store Python runs in an MSIX app container that VIRTUALIZES AppData,
 # so libpq inside it cannot open %APPDATA%\postgresql\pgpass.conf even via an
 # explicit PGPASSFILE. PowerShell is not virtualized: dot-source this script to
 # resolve the matching pgpass entry and expose it as $env:PGPASSWORD for child
-# processes — libpq's sanctioned environment mechanism. The password is never
+# processes - libpq's sanctioned environment mechanism. The password is never
 # written to disk or printed.
 #
 # No-op when PGPASSWORD is already set or no pgpass entry matches.

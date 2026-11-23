@@ -6,7 +6,7 @@
 
 <p align="center"><strong>From First Query to Production Database</strong></p>
 
-<p align="center"><em>From your first SELECT to indexes, query plans, row-level security, backups, partitioning, and replication — every listing verified against a live PostgreSQL 19.</em></p>
+<p align="center"><em>From your first SELECT to indexes, query plans, row-level security, backups, partitioning, and replication — every SQL listing run against a live PostgreSQL 19.</em></p>
 
 <p align="center"><strong>📖 <a href="https://leanpub.com/thepostgresqlhandbook">Read it on Leanpub</a> — pay what you want.</strong></p>
 
@@ -94,6 +94,8 @@ If the shell answers `Permission denied` to the first form, run the script throu
 
 That gives you the exact database every Chapter 1–22 listing was verified against. (States 20 and 22 are identical — no migration lands between them.) No Docker? Appendix A covers a native install; the scripts work identically against it, connecting via the standard `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` environment variables (default `localhost:5432` as `postgres`). When a reset script finds no `psql` on your machine, it runs the one inside the `lumina-db` container, so Docker alone is enough.
 
+A reset drops and recreates the `lumina` and `lumina_replica` databases and the three Chapter 17 roles, and removes only the subscriptions and logical replication slots that belong to those databases. Use a server dedicated to the book: if the server holds any other database, the script stops and names it, and `-Force` (`--force` for the shell script) is how you tell it you meant that server.
+
 What `docker compose up -d` starts:
 
 - **PostgreSQL 19** (with pgvector 0.8.7) in the container `lumina-db`, published on `127.0.0.1:5432`. The superuser is `postgres` and the password is `lumina`. A `psql` on your own machine needs that password, so set `PGPASSWORD=lumina` or add a pgpass entry.
@@ -137,7 +139,7 @@ cd the-postgresql-handbook
 .\tools\verify-listings.ps1 -Chapter 7
 ```
 
-Runs every listing in Chapter 7 against a fresh `reset-to-chapter` state and checks how each one ends: a listing meant to run must exit cleanly, and a listing meant to fail must fail with the SQLSTATE the book names. This is the same harness every chapter was verified with before it shipped — 100% of non-skipped listings pass, and every listing meant to fail does so with its declared SQLSTATE.
+Runs every listing in Chapter 7 against a fresh `reset-to-chapter` state and checks how each one ends: a listing meant to run must exit cleanly, and a listing meant to fail must fail with the SQLSTATE the book names. This is the same harness every chapter was verified with before it shipped — 100% of non-skipped listings pass, and every listing meant to fail does so with its declared SQLSTATE. It does not compare the rows a query returns with the printed ones.
 
 The harness does not compare result grids. The output the book prints was captured separately by `tools/capture-output.ps1` and is stored in `sql/chNN/.expected/`, one file per printed output, so you can check your own results against those files by eye or with `diff`.
 
@@ -173,7 +175,7 @@ Chapter state is a pure function of N: `reset-to-chapter.ps1 -Chapter N` (or `re
 
 ## Determinism
 
-Seeds use fixed ids, fixed timestamps (the book's "today" is `2026-01-15 09:00:00+00`), and prime-modulus arithmetic instead of `random()`, so your result grids match the book's byte for byte. The reset script pins `jit = off` (already the default on PostgreSQL 19; the pin matters on 17 and 18), `work_mem`, and `random_page_cost` at the database level so your `EXPLAIN` output matches too, and sets `timezone = 'UTC'` there so timestamps print as they do in the book.
+Seeds use fixed ids, fixed timestamps (the book's "today" is `2026-01-15 09:00:00+00`), and prime-modulus arithmetic instead of `random()`, so after a reset your result grids should match the book's exactly. The reset script pins `jit = off` (already the default on PostgreSQL 19; the pin matters on 17 and 18), `work_mem`, and `random_page_cost` at the database level so your `EXPLAIN` output matches too, and sets `timezone = 'UTC'` there so timestamps print as they do in the book.
 
 ## Errata & feedback
 

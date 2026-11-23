@@ -22,6 +22,11 @@
 .PARAMETER Bulk
     Force-load seed-bulk.sql even below Chapter 15 (it loads automatically at 15+).
 
+.PARAMETER Force
+    Proceed even though the server holds databases other than lumina,
+    lumina_replica and postgres. Only Lumina's databases, roles, subscriptions
+    and logical slots are ever removed; -Force just skips the safety stop.
+
 .EXAMPLE
     .\reset-to-chapter.ps1 -Chapter 9
 #>
@@ -29,7 +34,8 @@
 param(
     [ValidateRange(1, 23)]
     [int]$Chapter = 23,
-    [switch]$Bulk
+    [switch]$Bulk,
+    [switch]$Force
 )
 
 $ErrorActionPreference = 'Stop'
@@ -71,14 +77,19 @@ $seedDir = Join-Path $repo 'seed'
 
 function Invoke-Sql {
     <# Run one SQL command or file against a database, via host psql or the
-       container. File contents are piped over stdin in container mode, so the
-       file never needs to exist inside the container. #>
+       container. In container mode the file is COPIED in (docker cp) rather
+       than piped: Windows PowerShell 5.1 reads a BOM-less UTF-8 file as
+       ANSI and pipes text to native programs as ASCII, which turned every
+       em dash in the seed data into '?'. docker cp moves bytes, not text,
+       so the data matches the book in every PowerShell edition. #>
     param([string]$Db, [string]$Command, [string]$File)
 
     if ($useDocker) {
         if ($File) {
-            Get-Content $File -Raw |
-                docker exec -i lumina-db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d $Db -f -
+            $inside = '/tmp/lumina-reset.sql'
+            docker cp $File "lumina-db:$inside" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "docker cp failed (exit $LASTEXITCODE): $File" }
+            docker exec lumina-db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d $Db -f $inside
         } else {
             docker exec -i lumina-db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d $Db -c $Command
         }
@@ -102,7 +113,7 @@ try {
 }
 
 $mode = if ($useDocker) { 'container (lumina-db)' } else { "host ($($env:PGHOST):$($env:PGPORT))" }
-Write-Host "Resetting lumina to chapter state $Chapter via $mode ..."
+
 
 # -- Ch20 leftovers: subscriptions and slots block the drops below -----
 # The logical-replication demo creates a second database (lumina_replica).
@@ -127,31 +138,56 @@ function Get-SqlScalarList {
         } else {
             & $psql -X -q -t -A -d $Db -c $Command 2>$null
         }
-        return @("$out" -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        # @($out), not "$out": interpolating an array joins its lines with spaces.
+        return @(@($out) | ForEach-Object { "$_" -split "`n" } |
+                 ForEach-Object { $_.Trim() } | Where-Object { $_ })
     } catch { return @() }
 }
 
-# Scan the WHOLE cluster, not just lumina_replica: a mistyped demo can leave a
-# subscription in any database (including lumina itself), and one we miss makes
-# every later DROP DATABASE fail. Name-agnostic on both counts, so a reader's
-# own experiment cleans up as reliably as the book's.
-$subDbs = Get-SqlScalarList -Db postgres -Command "SELECT DISTINCT d.datname FROM pg_subscription s JOIN pg_database d ON d.oid = s.subdbid;"
-foreach ($db in $subDbs) {
-    foreach ($sub in (Get-SqlScalarList -Db $db -Command "SELECT subname FROM pg_subscription;")) {
-        Invoke-SqlTolerant -Db $db -Command "ALTER SUBSCRIPTION $sub DISABLE;"
-        Invoke-SqlTolerant -Db $db -Command "ALTER SUBSCRIPTION $sub SET (slot_name = NONE);"
-        Invoke-SqlTolerant -Db $db -Command "DROP SUBSCRIPTION IF EXISTS $sub;"
-    }
-}
-# An ACTIVE slot refuses pg_drop_replication_slot, so evict its walsender first;
-# then drop every slot that remains, whatever it is called.
-Invoke-SqlTolerant -Db postgres -Command "SELECT pg_terminate_backend(active_pid) FROM pg_replication_slots WHERE active_pid IS NOT NULL;"
-foreach ($slot in (Get-SqlScalarList -Db postgres -Command "SELECT slot_name FROM pg_replication_slots;")) {
-    Invoke-SqlTolerant -Db postgres -Command "SELECT pg_drop_replication_slot('$slot');"
-    Invoke-SqlTolerant -Db lumina   -Command "SELECT pg_drop_replication_slot('$slot');"
+# -- Dedicated-cluster check -------------------------------------------
+# The reset drops and recreates the lumina and lumina_replica databases and
+# three cluster-wide roles. That is harmless on the book's container, but on a
+# server that also holds other people's databases it is not something to do by
+# accident - so a cluster with any non-Lumina database needs -Force.
+$lumDbList = "'lumina', 'lumina_replica'"
+$others = Get-SqlScalarList -Db postgres -Command ("SELECT datname FROM pg_database WHERE NOT datistemplate " +
+    "AND datname NOT IN ('postgres', $lumDbList) ORDER BY 1;")
+if ($others.Count -and -not $Force) {
+    throw ("This server holds databases that are not Lumina's: $($others -join ', '). " +
+           "The reset drops lumina, lumina_replica and the roles lumina_app, " +
+           "lumina_readonly and support_agent, and nothing else; if this is a " +
+           "server you share, point PGHOST/PGPORT at a dedicated one instead. " +
+           "Re-run with -Force to proceed anyway.")
 }
 
-# -- Drop and recreate (this script only ever drops 'lumina') ----------
+Write-Host "Resetting lumina to chapter state $Chapter via $mode ..."
+
+# SCOPE: only Lumina's own objects are touched - subscriptions that live in the
+# two Lumina databases, and logical slots that belong to them. Physical slots
+# (the replica profile's standby_a) and anything in another database are left
+# alone. The subscription loop runs SERVER-SIDE and quotes every name with
+# quote_ident(), so no catalog-derived name ever passes through a command line
+# (where Windows argument quoting would mangle a name like "My Sub") or gets
+# spliced unquoted into SQL. pg_subscription is a SHARED catalog, hence the
+# subdbid filter: each database drops only its own subscriptions.
+$dropSubs = 'DO $$DECLARE s record; BEGIN ' +
+    'FOR s IN SELECT subname FROM pg_subscription WHERE subdbid = ' +
+    '(SELECT oid FROM pg_database WHERE datname = current_database()) LOOP ' +
+    'EXECUTE ''ALTER SUBSCRIPTION '' || quote_ident(s.subname) || '' DISABLE''; ' +
+    'EXECUTE ''ALTER SUBSCRIPTION '' || quote_ident(s.subname) || '' SET (slot_name = NONE)''; ' +
+    'EXECUTE ''DROP SUBSCRIPTION '' || quote_ident(s.subname); ' +
+    'END LOOP; END$$;'
+foreach ($db in (Get-SqlScalarList -Db postgres -Command "SELECT datname FROM pg_database WHERE datname IN ($lumDbList);")) {
+    Invoke-SqlTolerant -Db $db -Command $dropSubs
+}
+# A logical slot in lumina blocks DROP DATABASE, and an ACTIVE one refuses
+# pg_drop_replication_slot - so end only the walsenders serving Lumina's slots,
+# then drop those slots. Set-based SQL: no slot name is ever interpolated.
+$lumSlots = "slot_type = 'logical' AND database IN ($lumDbList)"
+Invoke-SqlTolerant -Db postgres -Command "SELECT pg_terminate_backend(active_pid) FROM pg_replication_slots WHERE $lumSlots AND active_pid IS NOT NULL;"
+Invoke-SqlTolerant -Db postgres -Command "SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE $lumSlots AND NOT active;"
+
+# -- Drop and recreate (only the two Lumina databases are dropped) -----
 Invoke-Sql -Db postgres -Command "DROP DATABASE IF EXISTS lumina WITH (FORCE);"
 # Chapter 17's roles are CLUSTER-level and survive the database drop; remove
 # them so State(N) is a true function of N (migration 090 or the chapter's own

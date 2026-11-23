@@ -121,9 +121,16 @@ services:
     container_name: lumina-pooler
     ports:
       - "127.0.0.1:${POOLER_PORT:-6432}:6432"
+    # The image writes /etc/pgbouncer/userlist.txt (the ini's auth_file) from
+    # these at start-up, so the pooler always knows the password the db
+    # service was given; a static userlist would go stale the moment
+    # POSTGRES_PASSWORD changed.
+    environment:
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-lumina}
+      AUTH_TYPE: scram-sha-256
     volumes:
       - ./config/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
-      - ./config/pgbouncer-userlist.txt:/etc/pgbouncer/userlist.txt:ro
     depends_on:
       db:
         condition: service_healthy

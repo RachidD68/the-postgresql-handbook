@@ -9,6 +9,8 @@
       run = exec      self-contained; must succeed
       run = fragment  wrapped in BEGIN ... ROLLBACK so it cannot mutate state
       run = skip      intentionally invalid; must FAIL with its declared SQLSTATE
+      run = exec-tolerant  runs without ON_ERROR_STOP; every error it raises
+                      must carry its declared SQLSTATE, and it must raise one
                       (a listing that is supposed to fail and quietly succeeds is
                       a book bug too)
 
@@ -43,7 +45,7 @@ $sqlDir = Join-Path $repo "sql\ch$nn"
 if (-not (Test-Path $manifestPath)) {
     throw "No manifest for chapter $nn (looked in sql\manifests and the authoring tree)."
 }
-$manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+$manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $sqlEntries = @($manifest | Where-Object { $_.kind -eq 'sql' })
 if (-not $sqlEntries.Count) {
     Write-Host "Ch$nn declares no executable listings. Nothing to verify."
@@ -117,7 +119,11 @@ foreach ($entry in $sqlEntries) {
     if ($mode -eq 'fragment') {
         # Wrap so a fragment can demonstrate anything without mutating State(N).
         $wrapped = Join-Path $env:TEMP "lumina-fragment-$($entry.id).sql"
-        @("BEGIN;", (Get-Content $target -Raw), "ROLLBACK;") | Set-Content $wrapped -Encoding utf8
+        # .NET I/O, not Get-Content/Set-Content: on Windows PowerShell 5.1 those read
+        # BOM-less UTF-8 as ANSI and write a BOM psql would choke on before BEGIN.
+        [IO.File]::WriteAllText($wrapped,
+            "BEGIN;`n" + [IO.File]::ReadAllText($target) + "`nROLLBACK;`n",
+            [Text.UTF8Encoding]::new($false))
         $target = $wrapped
     }
 
@@ -148,6 +154,28 @@ foreach ($entry in $sqlEntries) {
             $fail++
         } else {
             Write-Host "[ ok ] $($entry.id) (failed as declared$(if ($expected) { ": $expected" }))"
+            $pass++
+        }
+    } elseif ($mode -eq 'exec-tolerant') {
+        # The absorbed error is part of the lesson, so it must be the one the
+        # book declares: at least one ERROR, and every ERROR carrying the
+        # declared SQLSTATE. An unrelated failure (a typo, a missing table)
+        # is a book bug, not tolerance.
+        $expected = $entry.expectError
+        $errLines = @($stderr | ForEach-Object { "$_" } | Where-Object { $_ -match 'ERROR:' })
+        $foreign  = @($errLines | Where-Object { -not ($_ -match [regex]::Escape("ERROR:  $expected")) })
+        if (-not $expected) {
+            Write-Host "[FAIL] $($entry.id) - exec-tolerant listing declares no expectError"
+            $fail++
+        } elseif ($code -ne 0 -or $errLines.Count -eq 0 -or $foreign.Count -gt 0) {
+            $why = if ($errLines.Count -eq 0) { "absorbed no error (expected $expected)" }
+                   elseif ($foreign.Count) { "raised an error other than $expected" }
+                   else { "exit $code" }
+            Write-Host "[FAIL] $($entry.id) (exec-tolerant) - $why"
+            $errLines | ForEach-Object { Write-Host "       $_" }
+            $fail++
+        } else {
+            Write-Host "[ ok ] $($entry.id) (exec-tolerant: absorbed $expected)"
             $pass++
         }
     } else {

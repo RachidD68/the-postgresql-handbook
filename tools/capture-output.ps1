@@ -38,7 +38,7 @@ if (-not (Test-Path $manifestPath)) {
 }
 # PS 5.1: ConvertFrom-Json returns a JSON array as ONE pipeline object; piping
 # through ForEach-Object unrolls it into a real element list.
-$manifest = @((Get-Content $manifestPath -Raw | ConvertFrom-Json) | ForEach-Object { $_ })
+$manifest = @((Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_ })
 
 $psql = $env:PSQL
 if (-not $psql) {
@@ -89,7 +89,11 @@ foreach ($entry in $manifest) {
 
         if ($entry.run -eq 'fragment') {
             $wrapped = Join-Path $env:TEMP "lumina-cap-$($entry.id).sql"
-            @("BEGIN;", (Get-Content $target -Raw), "ROLLBACK;") | Set-Content $wrapped -Encoding utf8
+            # .NET I/O, not Get-Content/Set-Content: on Windows PowerShell 5.1 those read
+        # BOM-less UTF-8 as ANSI and write a BOM psql would choke on before BEGIN.
+        [IO.File]::WriteAllText($wrapped,
+            "BEGIN;`n" + [IO.File]::ReadAllText($target) + "`nROLLBACK;`n",
+            [Text.UTF8Encoding]::new($false))
             $target = $wrapped
         }
 

@@ -3,4 +3,5 @@
   <Project Path="Lumina.Data.Tests/Lumina.Data.Tests.csproj" />
   <Project Path="Lumina.EfCore/Lumina.EfCore.csproj" />
   <Project Path="Lumina.Search/Lumina.Search.csproj" />
+  <Project Path="Lumina.Search.Tests/Lumina.Search.Tests.csproj" />
 </Solution>

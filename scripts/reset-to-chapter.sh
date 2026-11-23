@@ -7,12 +7,24 @@
 # PGPASSWORD), defaulting to localhost:5432 as postgres — which matches the
 # companion Docker container.
 #
-# Usage:  ./reset-to-chapter.sh <chapter 1-23> [--bulk]
+# Usage:  ./reset-to-chapter.sh <chapter 1-23> [--bulk] [--force]
+#
+# --force skips the safety stop on a server that holds non-Lumina databases.
+# Only Lumina's databases, roles, subscriptions and logical slots are removed.
 
 set -euo pipefail
 
-CHAPTER="${1:?usage: ./reset-to-chapter.sh <chapter 1-23> [--bulk]}"
-BULK="${2:-}"
+CHAPTER="${1:?usage: ./reset-to-chapter.sh <chapter 1-23> [--bulk] [--force]}"
+shift
+BULK=""
+FORCE=0
+for arg in "$@"; do
+    case "$arg" in
+        --bulk)  BULK="--bulk" ;;
+        --force) FORCE=1 ;;
+        *) echo "unknown option: $arg" >&2; exit 1 ;;
+    esac
+done
 
 if ! [[ "$CHAPTER" =~ ^[0-9]+$ ]] || [ "$CHAPTER" -lt 1 ] || [ "$CHAPTER" -gt 23 ]; then
     echo "chapter must be 1..23" >&2
@@ -98,24 +110,48 @@ query_scalar() {
         "$PSQL" -X -q -t -A -d "$1" -c "$2" 2>/dev/null || true
     fi
 }
-# Scan the WHOLE cluster, not just lumina_replica: a mistyped demo can leave a
-# subscription in any database (including lumina itself), and one we miss makes
-# every later DROP DATABASE fail. Name-agnostic on both counts, so a reader's
-# own experiment cleans up as reliably as the book's.
-for db in $(query_scalar postgres "SELECT DISTINCT d.datname FROM pg_subscription s JOIN pg_database d ON d.oid = s.subdbid;"); do
-    for sub in $(query_scalar "$db" "SELECT subname FROM pg_subscription;"); do
-        run_tolerant "$db" "ALTER SUBSCRIPTION $sub DISABLE;"
-        run_tolerant "$db" "ALTER SUBSCRIPTION $sub SET (slot_name = NONE);"
-        run_tolerant "$db" "DROP SUBSCRIPTION IF EXISTS $sub;"
-    done
+# -- Dedicated-cluster check --------------------------------------------
+# The reset drops and recreates lumina and lumina_replica and three
+# cluster-wide roles. Harmless on the book's container; on a server that also
+# holds other people's databases it should not happen by accident.
+LUM_DBS="'lumina', 'lumina_replica'"
+others="$(query_scalar postgres "SELECT string_agg(datname, ', ' ORDER BY datname) FROM pg_database WHERE NOT datistemplate AND datname NOT IN ('postgres', $LUM_DBS);")"
+if [ -n "$others" ] && [ "$FORCE" != "1" ]; then
+    echo "This server holds databases that are not Lumina's: $others." >&2
+    echo "The reset drops lumina, lumina_replica and the roles lumina_app," >&2
+    echo "lumina_readonly and support_agent, and nothing else. If this server is" >&2
+    echo "shared, point PGHOST/PGPORT at a dedicated one; otherwise add --force." >&2
+    exit 1
+fi
+
+# SCOPE: only Lumina's own objects are touched - subscriptions that live in the
+# two Lumina databases, and logical slots that belong to them. Physical slots
+# (the replica profile's standby_a) and other databases are left alone. The
+# subscription loop runs SERVER-SIDE and quotes every name with quote_ident(),
+# so no catalog-derived name is ever spliced into a command. pg_subscription is
+# a SHARED catalog, hence the subdbid filter: each database drops its own.
+DROP_SUBS="$(cat <<'SQL'
+DO $$DECLARE s record; BEGIN
+  FOR s IN SELECT subname FROM pg_subscription
+           WHERE subdbid = (SELECT oid FROM pg_database WHERE datname = current_database()) LOOP
+    EXECUTE 'ALTER SUBSCRIPTION ' || quote_ident(s.subname) || ' DISABLE';
+    EXECUTE 'ALTER SUBSCRIPTION ' || quote_ident(s.subname) || ' SET (slot_name = NONE)';
+    EXECUTE 'DROP SUBSCRIPTION ' || quote_ident(s.subname);
+  END LOOP;
+END$$;
+SQL
+)"
+for db in lumina lumina_replica; do
+    if [ "$(query_scalar postgres "SELECT 1 FROM pg_database WHERE datname = '$db';")" = "1" ]; then
+        run_tolerant "$db" "$DROP_SUBS"
+    fi
 done
-# An ACTIVE slot refuses pg_drop_replication_slot, so evict its walsender first;
-# then drop every slot that remains, whatever it is called.
-run_tolerant postgres "SELECT pg_terminate_backend(active_pid) FROM pg_replication_slots WHERE active_pid IS NOT NULL;"
-for slot in $(query_scalar postgres "SELECT slot_name FROM pg_replication_slots;"); do
-    run_tolerant postgres "SELECT pg_drop_replication_slot('$slot');"
-    run_tolerant lumina   "SELECT pg_drop_replication_slot('$slot');"
-done
+# A logical slot in lumina blocks DROP DATABASE, and an ACTIVE one refuses
+# pg_drop_replication_slot - so end only the walsenders serving Lumina's slots,
+# then drop those slots. Set-based SQL: no slot name is ever interpolated.
+LUM_SLOTS="slot_type = 'logical' AND database IN ($LUM_DBS)"
+run_tolerant postgres "SELECT pg_terminate_backend(active_pid) FROM pg_replication_slots WHERE $LUM_SLOTS AND active_pid IS NOT NULL;"
+run_tolerant postgres "SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE $LUM_SLOTS AND NOT active;"
 
 run postgres "DROP DATABASE IF EXISTS lumina WITH (FORCE);"
 # Ch17 roles are cluster-level and survive the drop; remove for a clean State(N).

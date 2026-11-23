@@ -44,7 +44,9 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
 
     // Embedding at query time: the user's words become a vector through the
     // SAME model that embedded the corpus, then the canonical kNN shape from
-    // Chapter 23 §3 runs with the vector as a parameter.
+    // Chapter 23 §3 runs with the vector as a parameter. The WHERE on
+    // embedding_model enforces §2's rule in the query itself: a row embedded by
+    // another model (mid re-embed, say) is not a near neighbor, it is noise.
     public async Task<IReadOnlyList<SearchHit>> SemanticAsync(
         string query, int k = 5, CancellationToken ct = default)
     {
@@ -53,6 +55,7 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
         const string sql = """
             SELECT id, title, (embedding <=> $1)::float8 AS distance
             FROM kb_article
+            WHERE embedding_model = $3
             ORDER BY embedding <=> $1, id
             LIMIT $2;
             """;
@@ -60,6 +63,7 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
         await using var command = source.CreateCommand(sql);
         command.Parameters.AddWithValue(queryEmbedding);
         command.Parameters.AddWithValue(k);
+        command.Parameters.AddWithValue(embedder.ModelName);  // like with like
 
         var hits = new List<SearchHit>(k);
         await using var reader = await command.ExecuteReaderAsync(ct);
@@ -71,9 +75,11 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
         return hits;
     }
 
-    // Chapter 23 §7's fusion query, verbatim, with the two lane inputs bound
+    // Chapter 23 §7's fusion query, near-verbatim, with the two lane inputs bound
     // as parameters: the user's embedding feeds the vector lane, the user's
-    // WORDS feed the lexical lane. One user query, two representations.
+    // WORDS feed the lexical lane. One user query, two representations. Only
+    // the vector lane filters on embedding_model: words mean the same thing
+    // whichever model embedded the row, distances do not.
     public async Task<IReadOnlyList<SearchHit>> HybridAsync(
         string query, int k = 8, CancellationToken ct = default)
     {
@@ -84,6 +90,7 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
                 SELECT id, title,
                        row_number() OVER (ORDER BY embedding <=> $1, id) AS rank
                 FROM kb_article
+                WHERE embedding_model = $4
                 ORDER BY embedding <=> $1, id
                 LIMIT 20
             ), lexical_hits AS (
@@ -113,6 +120,7 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
         command.Parameters.AddWithValue(queryEmbedding);
         command.Parameters.AddWithValue(query);
         command.Parameters.AddWithValue(k);
+        command.Parameters.AddWithValue(embedder.ModelName);  // vector lane
 
         var hits = new List<SearchHit>(k);
         await using var reader = await command.ExecuteReaderAsync(ct);

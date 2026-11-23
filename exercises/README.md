@@ -74,9 +74,9 @@ python tools/run-two-conn.py exercises/ch14/solutions/intermediate.sql
 checked:
 
 ```
-.	oolserify-exercises.ps1               # all 23 chapters
-.	oolserify-exercises.ps1 -Chapter 14   # one chapter
-.	oolserify-exercises.ps1 -SkipCs       # leave out the C# build
+.\tools\verify-exercises.ps1               # all 23 chapters
+.\tools\verify-exercises.ps1 -Chapter 14   # one chapter
+.\tools\verify-exercises.ps1 -SkipCs       # leave out the C# build
 ```
 
 For each `.sql` solution it resets the database to the state in the
