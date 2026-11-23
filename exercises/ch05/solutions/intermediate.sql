@@ -13,6 +13,10 @@ CREATE TABLE payment (
 );
 
 -- Type defenses, one sentence each:
+--   id bigint identity: the book's default key type, because one
+--     database mints every payment.
+--   customer_id bigint: the type of the key it points at; the foreign
+--     key itself is Chapter 6's job.
 --   amount numeric(12,2): money is exact decimal arithmetic; float drifts
 --     and the money type is a trap (locale-bound formatting, one currency).
 --   currency text: the money trap's second lesson — currency is data, not

@@ -1,7 +1,7 @@
 // Solution to Exercise 22.2 — The PostgreSQL Handbook, Appendix D.
 // Run against: scripts/reset-to-chapter.ps1 -Chapter 22
 // Uses src/Lumina.EfCore; compiled by exercises/Exercises.csproj. Each
-// original ran in psql at State 22 and the LINQ translation's counts matched.
+// original ran in psql at chapter state 22 and the LINQ translation's counts matched.
 
 using Microsoft.EntityFrameworkCore;
 
@@ -42,11 +42,11 @@ public static class TranslationDrill
 // 1. == null is the safe spelling: EF translates it to IS NULL, sidestepping
 //    the = NULL trap Chapter 4 set.
 //
-// 2. The join comes out INNER because customer_id is NOT NULL (Chapter 6
-//    steering the generator), as in listing 22.6.
+// 2. The join comes out INNER because customer_id is NOT NULL (Chapter 2's
+//    NOT NULL steering the generator), as in Listing 22.6.
 //
 // 3. Average promises double, so the column is cast to float8 before avg;
-//    listing 22.7 showed the same type-minding with count(*)::int.
+//    Listing 22.7 showed the same type-minding with count(*)::int.
 //
 // Where the generated text differs cosmetically from the book's (parentheses,
 // alias names), EXPLAIN both: the plans, not the spelling, decide equivalence.

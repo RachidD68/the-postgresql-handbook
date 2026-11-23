@@ -35,7 +35,9 @@ FROM ranked
 WHERE rn = 1;
 
 -- All three return the same 792 rows (20 of the 812 customers have no
--- tickets and appear in none of them).
+-- tickets and appear in none of them). They agree because no customer in
+-- this seed has two tickets tied on its latest created_at; on real data,
+-- add id as the last sort key to all three or they may disagree on ties.
 --
 -- Measured on the authoring machine (\timing, warm cache, median of 3):
 --                     no index      with the index
@@ -49,6 +51,8 @@ WHERE rn = 1;
 --                per customer, one entry read each)
 --   ROW_NUMBER:  Subquery Scan -> WindowAgg (Run Condition rn <= 1)
 --                -> Index Scan                   (walks all 80,040 entries)
+--   (Under WindowAgg, PostgreSQL 19 also prints a Window: line that spells
+--   out the window the Run Condition calls w1.)
 --
 -- Readability ranking: DISTINCT ON wins (one line says "one per group"),
 -- LATERAL second (the per-group query is explicit), ROW_NUMBER third

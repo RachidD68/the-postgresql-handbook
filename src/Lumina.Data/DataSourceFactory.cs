@@ -13,8 +13,8 @@ public static class DataSourceFactory
     public static NpgsqlDataSource Create()
     {
         // In production, Host points at the Chapter 20 pooler (port 6432) and
-        // Username is Chapter 17's least-privilege lumina_app. This local fallback
-        // uses postgres only because the repo ships lumina_app as NOLOGIN.
+        // Username is lumina_api, a LOGIN member of Chapter 17's lumina_app. The
+        // repo ships no login member and no password, so the fallback is postgres.
         var dsn = Environment.GetEnvironmentVariable("LUMINA_DSN")
             ?? "Host=localhost;Username=postgres;Database=lumina";
 

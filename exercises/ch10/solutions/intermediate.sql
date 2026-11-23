@@ -1,7 +1,7 @@
 -- Solution to Exercise 10.2 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 10
 
--- Listing 10-19's first step, then all three numberings side by side.
+-- Listing 10.19's first step, then all three numberings side by side.
 -- ROW_NUMBER needs the id tiebreak to be repeatable; RANK and DENSE_RANK
 -- must not have it, or nothing would ever tie.
 WITH agent_months AS (

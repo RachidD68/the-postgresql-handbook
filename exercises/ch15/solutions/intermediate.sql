@@ -19,4 +19,4 @@ ORDER BY created_at;
 
 SELECT pg_size_pretty(pg_relation_size('ticket_triage_idx'));
 -- 56 kB, indexing exactly the 862-row queue — against the 1768 kB
--- full-column index from listing 15.13: 31 times smaller.
+-- full-column index from Listing 15.13: 31 times smaller.

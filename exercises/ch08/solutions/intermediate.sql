@@ -2,7 +2,7 @@
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 8
 
 -- 100.0, not 100 — two bigint counts divide like integers otherwise.
--- The rollup groups by the pair (tm.id, tm.name), as listing 08-24 does:
+-- The rollup groups by the pair (tm.id, tm.name), as Listing 8.24 does:
 -- the id keeps two same-named teams apart, and the name has to be listed
 -- too, because the total row has no key for it to depend on.
 SELECT CASE WHEN GROUPING(tm.name) = 1 THEN 'ALL TEAMS'

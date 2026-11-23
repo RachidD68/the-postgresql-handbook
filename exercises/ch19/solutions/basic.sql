@@ -14,6 +14,8 @@ WHERE occurred_at >= '2026-03-01 00:00:00+00'
   AND occurred_at <  '2026-04-01 00:00:00+00';
 --  Bitmap Heap Scan on ticket_event_2026_03 ticket_event
 --    -> Bitmap Index Scan on ticket_event_2026_03_pkey
+-- (The plan's Recheck Cond and Index Cond lines, which repeat the two
+-- bounds, are left out for width.)
 -- 2026_03 ALONE survives — no Append, and no DEFAULT: PostgreSQL
 -- guarantees DEFAULT holds nothing inside declared ranges, so it prunes
 -- away, and scanning the empty 2026_03 costs one page look.

@@ -1,6 +1,7 @@
  ticket_id | tag_id
 -----------+--------
-        40 |     10
-(1 row)
+        36 |      9
+        36 |     15
+(2 rows)
 
-DELETE 1
+DELETE 2

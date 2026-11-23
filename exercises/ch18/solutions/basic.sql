@@ -40,4 +40,4 @@
 --    Roles belong to the cluster, so the scratch database on the same
 --    server found them already there. On a fresh server each of those
 --    nine statements fails until the roles exist:
---      pg_dumpall --globals-only -f globals.sql     (listing 18.01)
+--      pg_dumpall --globals-only -f globals.sql     (Listing 18.1)

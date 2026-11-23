@@ -14,3 +14,5 @@ SELECT id, title
 FROM kb_article
 ORDER BY embedding <=> :'qv'::vector
 LIMIT 3;
+
+RESET hnsw.ef_search;

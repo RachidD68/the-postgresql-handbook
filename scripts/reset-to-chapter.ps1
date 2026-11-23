@@ -24,8 +24,9 @@
 
 .PARAMETER Force
     Proceed even though the server holds databases other than lumina,
-    lumina_replica and postgres. Only Lumina's databases, roles, subscriptions
-    and logical slots are ever removed; -Force just skips the safety stop.
+    lumina_replica and postgres. Only Lumina's databases, roles (lumina_api,
+    lumina_app, lumina_readonly, support_agent), subscriptions and logical
+    slots are ever removed; -Force just skips the safety stop.
 
 .EXAMPLE
     .\reset-to-chapter.ps1 -Chapter 9
@@ -146,7 +147,7 @@ function Get-SqlScalarList {
 
 # -- Dedicated-cluster check -------------------------------------------
 # The reset drops and recreates the lumina and lumina_replica databases and
-# three cluster-wide roles. That is harmless on the book's container, but on a
+# four cluster-wide roles. That is harmless on the book's container, but on a
 # server that also holds other people's databases it is not something to do by
 # accident - so a cluster with any non-Lumina database needs -Force.
 $lumDbList = "'lumina', 'lumina_replica'"
@@ -154,8 +155,8 @@ $others = Get-SqlScalarList -Db postgres -Command ("SELECT datname FROM pg_datab
     "AND datname NOT IN ('postgres', $lumDbList) ORDER BY 1;")
 if ($others.Count -and -not $Force) {
     throw ("This server holds databases that are not Lumina's: $($others -join ', '). " +
-           "The reset drops lumina, lumina_replica and the roles lumina_app, " +
-           "lumina_readonly and support_agent, and nothing else; if this is a " +
+           "The reset drops lumina, lumina_replica and the roles lumina_api, " +
+           "lumina_app, lumina_readonly and support_agent, and nothing else; if this is a " +
            "server you share, point PGHOST/PGPORT at a dedicated one instead. " +
            "Re-run with -Force to proceed anyway.")
 }
@@ -189,10 +190,10 @@ Invoke-SqlTolerant -Db postgres -Command "SELECT pg_drop_replication_slot(slot_n
 
 # -- Drop and recreate (only the two Lumina databases are dropped) -----
 Invoke-Sql -Db postgres -Command "DROP DATABASE IF EXISTS lumina WITH (FORCE);"
-# Chapter 17's roles are CLUSTER-level and survive the database drop; remove
+# The roles from Chapters 14 and 17 are CLUSTER-level and survive the database drop; remove
 # them so State(N) is a true function of N (migration 090 or the chapter's own
 # listings recreate them). Safe: the dropped database held all their grants.
-Invoke-Sql -Db postgres -Command "DROP ROLE IF EXISTS lumina_app, lumina_readonly, support_agent;"
+Invoke-Sql -Db postgres -Command "DROP ROLE IF EXISTS lumina_api, lumina_app, lumina_readonly, support_agent;"
 # Ch20's logical-replication demo creates a second database whose subscription
 # would point at the dropped lumina; remove it for a clean State(N).
 Invoke-Sql -Db postgres -Command "DROP DATABASE IF EXISTS lumina_replica WITH (FORCE);"

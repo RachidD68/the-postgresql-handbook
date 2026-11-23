@@ -26,7 +26,11 @@ ORDER BY GROUPING(t.priority), t.priority;
 --
 -- The mean that says least is urgent's: its four tickets took 106, 272, 522
 -- and 6,219 minutes, so one ticket puts the mean at 1,779.8 while the typical
--- urgent ticket closes in 397. The same ticket is what the p90 reports.
+-- urgent ticket closes in 397. The same ticket is what pulls the p90 up to
+-- 4,509.9.
+--
+-- The t. in ORDER BY ... t.priority matters: bare priority would name the
+-- text label in the SELECT list and sort alphabetically.
 --
 -- The ALL row: a total count is the sum of the counts, and a total mean can
 -- be rebuilt from counts and means, but no arithmetic on four medians gives

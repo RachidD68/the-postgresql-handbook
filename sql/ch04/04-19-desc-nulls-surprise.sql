@@ -4,4 +4,4 @@
 SELECT reference, satisfaction
 FROM ticket
 WHERE status = 'closed' AND team_id = 2
-ORDER BY satisfaction DESC;
+ORDER BY satisfaction DESC, reference;

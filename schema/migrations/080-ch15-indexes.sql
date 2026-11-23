@@ -14,6 +14,9 @@ CREATE INDEX comment_ticket_idx        ON lumina.ticket_comment (ticket_id);
 CREATE INDEX event_ticket_idx          ON lumina.ticket_event (ticket_id);
 
 -- Multi-column: equality on team, then status — leftmost-prefix serves team-only.
+-- That makes ticket_team_idx above a strict prefix of it, the redundancy the
+-- hygiene section warns about; it is kept only because Chapter 16's plans (and
+-- Appendix D) use it by name.
 CREATE INDEX ticket_team_status_idx    ON lumina.ticket (team_id, status);
 
 -- Covering index for the agent-workload query; INCLUDE carries payload columns

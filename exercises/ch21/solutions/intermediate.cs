@@ -2,7 +2,7 @@
 // Run against: scripts/reset-to-chapter.ps1 -Chapter 21
 // A method in the Lumina.Data idiom (src/Lumina.Data); compiled, with the
 // other C# solutions, by exercises/Exercises.csproj.
-// Run at State 21: it returns LUM-90002, and the new ticket has id 81001.
+// Run at chapter state 21: it returns LUM-90002, and the new ticket has id 81001.
 
 using Npgsql;
 
@@ -12,49 +12,42 @@ public static class CreateTicketWithEventDemo
     {
         await using var connection = await source.OpenConnectionAsync();
         await using var tx = await connection.BeginTransactionAsync();
-        try
+
+        long id;
+        string reference;
+
+        // RETURNING hands back the generated id in the same round trip.
+        await using (var insert = new NpgsqlCommand(
+            """
+            INSERT INTO ticket (reference, customer_id, team_id, subject,
+                                body, status, priority, channel, created_at)
+            VALUES ($1, 2, 2, 'Renewal invoice missing PO number',
+                    'Finance needs the PO on the January renewal invoice.',
+                    'open', 'normal', 'email', '2026-01-15 09:00:00+00')
+            RETURNING id, reference;
+            """, connection, tx))
         {
-            long id;
-            string reference;
-
-            // RETURNING hands back the generated id in the same round trip.
-            await using (var insert = new NpgsqlCommand(
-                """
-                INSERT INTO ticket (reference, customer_id, team_id, subject,
-                                    body, status, priority, channel, created_at)
-                VALUES ($1, 2, 2, 'Renewal invoice missing PO number',
-                        'Finance needs the PO on the January renewal invoice.',
-                        'open', 'normal', 'email', '2026-01-15 09:00:00+00')
-                RETURNING id, reference;
-                """, connection, tx))
-            {
-                insert.Parameters.AddWithValue("LUM-90002");
-                await using var reader = await insert.ExecuteReaderAsync();
-                await reader.ReadAsync();
-                id = reader.GetInt64(0);
-                reference = reader.GetString(1);
-            }
-
-            // The id we just received writes the matching audit event.
-            await using (var record = new NpgsqlCommand(
-                """
-                INSERT INTO ticket_event (ticket_id, event_kind, payload, occurred_at)
-                VALUES ($1, 'created', '{"channel": "email"}',
-                        '2026-01-15 09:00:00+00');
-                """, connection, tx))
-            {
-                record.Parameters.AddWithValue(id);
-                await record.ExecuteNonQueryAsync();
-            }
-
-            // Both rows or neither.
-            await tx.CommitAsync();
-            return reference;
+            insert.Parameters.AddWithValue("LUM-90002");
+            await using var reader = await insert.ExecuteReaderAsync();
+            await reader.ReadAsync();
+            id = reader.GetInt64(0);
+            reference = reader.GetString(1);
         }
-        catch
+
+        // The id we just received writes the matching audit event.
+        await using (var record = new NpgsqlCommand(
+            """
+            INSERT INTO ticket_event (ticket_id, event_kind, payload, occurred_at)
+            VALUES ($1, 'created', '{"channel": "email"}',
+                    '2026-01-15 09:00:00+00');
+            """, connection, tx))
         {
-            await tx.RollbackAsync();
-            throw;
+            record.Parameters.AddWithValue(id);
+            await record.ExecuteNonQueryAsync();
         }
+
+        // Both rows or neither: with no CommitAsync, disposing tx rolls back.
+        await tx.CommitAsync();
+        return reference;
     }
 }

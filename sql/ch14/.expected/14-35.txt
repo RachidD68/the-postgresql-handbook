@@ -4,7 +4,7 @@ ALTER ROLE
 ALTER ROLE
   rolname   |                            rolconfig
 ------------+-----------------------------------------------------------------
- lumina_app | {statement_timeout=30s,idle_in_transaction_session_timeout=60s}
+ lumina_api | {statement_timeout=30s,idle_in_transaction_session_timeout=60s}
 (1 row)
 
 ROLLBACK

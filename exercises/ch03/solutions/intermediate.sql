@@ -25,3 +25,8 @@ COMMIT;
 -- the two statements (another writer got there first), and you no longer
 -- know what your UPDATE did. Chapter 14 names the phenomenon (a race under
 -- READ COMMITTED) and supplies the cures.
+--
+-- Two footnotes. A real reopen would also clear resolved_at and closed_at
+-- in the same SET; the exercise keeps to status so the count is the only
+-- thing to watch. And the change is committed, so LUM-1012 stays open until
+-- the reset that opens Chapter 4.

@@ -1,6 +1,8 @@
 -- Listing 9.32 — The PostgreSQL Handbook
 -- Generated from Book/chapters/Ch09/render.js — DO NOT EDIT BY HAND
 -- Requires: scripts/reset-to-chapter.ps1 -Chapter 9
+-- Rolled back: the book ran this listing inside BEGIN ... ROLLBACK, and later
+-- listings assume its changes were undone. Wrap it the same way to stay in step.
 CREATE TEMP TABLE imported_org (id int, manager_id int, full_name text);
 INSERT INTO imported_org (id, manager_id, full_name)
 VALUES (1, 3, 'Ana'), (2, 1, 'Ben'), (3, 2, 'Chidi');

@@ -20,7 +20,12 @@ run in order after the reset:
 -- Setup:       sql/ch14/14-21-the-queue-table.sql
 ```
 
-Reset to that state first, run any `Setup:` files, then run the file:
+Five files hold no SQL to run. They are annotated notes for a paper or shell
+exercise, and their `Run against:` line says so: `ch02/challenge`,
+`ch18/basic`, `ch18/challenge`, `ch20/basic` and `ch20/intermediate`.
+
+For every other `.sql` file, reset to that state first, run any `Setup:`
+files, then run the file:
 
 ```
 .\scripts\reset-to-chapter.ps1 -Chapter 15     # Windows
@@ -67,6 +72,34 @@ step, and `-- [B] expect-error 55P03` declares a step that must fail. Open two
 ```
 python tools/run-two-conn.py exercises/ch14/solutions/intermediate.sql
 ```
+
+## Running a C# solution
+
+The six `.cs` files (Chapters 21 and 22) are classes with no entry point of
+their own. To run one, copy it into the project it extends, `src/Lumina.Data`
+for Chapter 21 or `src/Lumina.EfCore` for Chapter 22, add that project's
+namespace at the top of the copy (`using Lumina.Data;` or
+`using Lumina.EfCore;`), and call it from the project's `Program.cs`. After a
+`-Chapter 21` reset, for example:
+
+```
+await TickedTicketsDemo.PrintTickedAsync(
+    source, ["LUM-1003", "LUM-1005", "LUM-1008", "LUM-1013"]);     // 21.1
+Console.WriteLine(await CreateTicketWithEventDemo.CreateAsync(source));  // 21.2
+await NPlusOneCures.CompareAllThreeAsync(source);                  // 21.3
+```
+
+and after a `-Chapter 22` reset:
+
+```
+using var tagged = new TaggedDbContext();
+TagQueryDemo.OneTicketsTags(tagged);   // 22.1
+TranslationDrill.Run(db);              // 22.2
+TicketWriteProof.Run();                // 22.3
+```
+
+The results Appendix D quotes came from these calls. 21.2 and 22.3 write, so
+reset again afterwards.
 
 ## The harness
 

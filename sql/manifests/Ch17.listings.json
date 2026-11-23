@@ -217,5 +217,13 @@
     "expect": "match",
     "chapterState": 17,
     "lines": 4
+  },
+  {
+    "id": "17-28",
+    "kind": "sql",
+    "slug": "app-login-member",
+    "run": "exec",
+    "chapterState": 17,
+    "lines": 5
   }
 ]

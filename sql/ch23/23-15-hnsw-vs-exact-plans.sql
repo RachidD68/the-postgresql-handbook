@@ -20,3 +20,5 @@ ORDER BY embedding <=> (SELECT embedding
                         WHERE title LIKE 'Document feeder%'
                         ORDER BY id LIMIT 1)
 LIMIT 5;
+
+RESET enable_seqscan;      -- hand the choice back to the planner

@@ -3,7 +3,8 @@
 -- Requires: scripts/reset-to-chapter.ps1 -Chapter 19
 BEGIN;
 
-CREATE TABLE event_history (LIKE ticket_event_flat)
+CREATE TABLE event_history
+    (LIKE ticket_event_flat INCLUDING DEFAULTS INCLUDING IDENTITY)
     PARTITION BY RANGE (occurred_at);
 ALTER TABLE ticket_event_flat ALTER COLUMN id DROP IDENTITY;
 

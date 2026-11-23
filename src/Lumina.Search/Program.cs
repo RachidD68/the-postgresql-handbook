@@ -5,8 +5,9 @@ using Lumina.Search;
 //   dotnet run -- hybrid     (§7: FTS lane + vector lane, RRF-fused — default)
 //   dotnet run -- ingest     (§6: embed at write time; inserts one article)
 //
-// Requires the book's pgvector container (Chapter 1's compose file) and
-// State(23): scripts/reset-to-chapter.ps1 -Chapter 23 with PGPORT=5433.
+// Requires the book's container (Chapter 1's compose file) at chapter state
+// 23: scripts/reset-to-chapter.ps1 -Chapter 23. The fallback connection string
+// uses the default port, 5432; set LUMINA_DSN if your container is elsewhere.
 var command = args.Length > 0 ? args[0] : "hybrid";
 
 await using var source = SearchDataSource.Create();

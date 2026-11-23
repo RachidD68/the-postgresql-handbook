@@ -152,6 +152,14 @@
     "lines": 9
   },
   {
+    "id": "18-33",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 18,
+    "lines": 8
+  },
+  {
     "id": "18-23",
     "kind": "sql",
     "slug": "activity-triage",

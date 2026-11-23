@@ -125,7 +125,7 @@
     "slug": "generate-series",
     "run": "exec",
     "chapterState": 9,
-    "lines": 4
+    "lines": 8
   },
   {
     "id": "09-17",
@@ -133,7 +133,7 @@
     "slug": null,
     "expect": "match",
     "chapterState": 9,
-    "lines": 7
+    "lines": 8
   },
   {
     "id": "09-18",

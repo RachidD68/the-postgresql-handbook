@@ -17,4 +17,6 @@ ORDER BY waited DESC NULLS FIRST;
 
 -- Three breaches: LUM-1036 (urgent, never answered) and LUM-1039 (high,
 -- never answered) sort to the top as the fires still burning; LUM-1024
--- (high) was answered in 1:33 against a 60-minute promise.
+-- (high) was answered in 1:33 against a 60-minute promise. DESC already
+-- puts NULLs first; NULLS FIRST is spelled out so the intent survives
+-- someone flipping the direction.

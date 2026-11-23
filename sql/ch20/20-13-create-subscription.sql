@@ -12,6 +12,9 @@ CREATE SUBSCRIPTION lumina_sub
     PUBLICATION lumina_pub
     WITH (create_slot = false, slot_name = 'lumina_sub');
 
+-- 0 at first; 80,040 once the initial copy finishes (up to a minute)
+SELECT count(*) FROM lumina.ticket;
+
 -- When you are done watching rows arrive, tear the demo down in this
 -- order: the subscription owns the slot, so it goes first.
 -- DROP SUBSCRIPTION lumina_sub;

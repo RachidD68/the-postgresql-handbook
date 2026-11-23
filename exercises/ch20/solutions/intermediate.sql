@@ -1,5 +1,5 @@
 -- Solution to Exercise 20.2 — The PostgreSQL Handbook, Appendix D.
--- (Routing exercise — decisions and defenses; no SQL to run.)
+-- Run against: (routing exercise — no SQL required; notes below)
 
 -- (a) mv_monthly_stats dashboard -> REPLICA + transaction pooling.
 --     It reads a materialized view that is itself a snapshot; a reader

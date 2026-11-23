@@ -15,6 +15,7 @@ ORDER BY tickets DESC;
 --  chat    |       6 |      4 |             4.50
 --  phone   |       2 |      2 |             1.50
 --
--- Least trustworthy: phone. Its alarming 1.50 rests on exactly two scored
--- tickets — the gap between count(*) and count(satisfaction) is the
--- section-one lesson that an average without its denominator is a rumor.
+-- Least trustworthy: phone. Its alarming 1.50 rests on only two scored
+-- tickets. Web is the other candidate, with 5 of its 13 tickets scored.
+-- Either way the scored column carries the lesson: an average without its
+-- denominator is a rumor.

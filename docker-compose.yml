@@ -113,8 +113,7 @@ services:
       timeout: 3s
       retries: 10
 
-  # PgBouncer in transaction mode, configured by config/pgbouncer.ini. The
-  # password in config/pgbouncer-userlist.txt must match POSTGRES_PASSWORD.
+  # PgBouncer in transaction mode, configured by config/pgbouncer.ini.
   pooler:
     profiles: ["pooler"]
     image: edoburu/pgbouncer:v1.26.1-p0@sha256:488422e38cff912895d0d65d8963fcd306e6ac589a724398b6eb8e294e94d624

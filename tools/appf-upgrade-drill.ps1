@@ -32,13 +32,15 @@
     intact), link (hard links) or swap (moves the directories; 18 and later).
 
 .PARAMETER Pg18Version
-    The postgresql-18 package version to install. apt.postgresql.org keeps only
-    recent builds, so if this one is gone, pass the current one:
+    Pins the postgresql-18 package to one build, for example 18.7-1.pgdg12+5.
+    Left empty (the default), the drill installs the current 18.x build, so
+    the minor number it prints may be newer than the one in the book.
+    apt.postgresql.org keeps only recent builds; list them with:
     apt-cache madison postgresql-18
 
 .PARAMETER PgvectorVersion
-    The postgresql-18-pgvector package version, for the old cluster's side of
-    the vector extension.
+    Pins the postgresql-18-pgvector package, for the old cluster's side of the
+    vector extension, in the same way. Left empty, the current build is used.
 
 .PARAMETER Cleanup
     Remove the drill's container, volume and image, then exit.
@@ -53,8 +55,8 @@ param(
     [string]$Name = 'lumina-upgrade',
     [ValidateSet('copy', 'link', 'swap')]
     [string]$Mode = 'copy',
-    [string]$Pg18Version = '18.7-1.pgdg12+5',
-    [string]$PgvectorVersion = '0.8.7-1.pgdg12+2',
+    [string]$Pg18Version = '',
+    [string]$PgvectorVersion = '',
     [switch]$Cleanup
 )
 
@@ -79,7 +81,9 @@ function Assert-Ok([string]$What) {
 }
 
 # Runs a shell command in the drill container as the postgres OS user, from
-# /var/lib/postgresql (pg_upgrade writes its logs under the current directory).
+# /var/lib/postgresql: pg_upgrade needs a writable current directory, and
+# leaves delete_old_cluster.sh there. Its logs go under the new data directory,
+# in pg_upgrade_output.d, and are deleted when the run succeeds.
 function Invoke-Sh([string]$What, [string]$Command) {
     docker exec -u postgres -w /var/lib/postgresql $Name bash -c $Command
     Assert-Ok $What
@@ -111,20 +115,27 @@ $ErrorActionPreference = 'Stop'
 Write-Host "[1/7] Building $drillImage (PostgreSQL 19 from the book's image, 18 from apt.postgresql.org) ..."
 # The base image already trusts apt.postgresql.org but lists only the "19"
 # component; the 18 packages live in component "18" of the same repository.
+$pg18Package = if ($Pg18Version) { "postgresql-18=$Pg18Version" } else { 'postgresql-18' }
+$pgvectorPackage = if ($PgvectorVersion) { "postgresql-18-pgvector=$PgvectorVersion" } else { 'postgresql-18-pgvector' }
 $dockerfile = @"
 FROM $baseImage
 RUN sed -i 's/ main 19`$/ main 19 18/' /etc/apt/sources.list.d/pgdg.list \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-      postgresql-18=$Pg18Version postgresql-18-pgvector=$PgvectorVersion \
+      $pg18Package $pgvectorPackage \
  && rm -rf /var/lib/apt/lists/*
 "@
 $dockerfile | docker build -q -t $drillImage - | Out-Null
-Assert-Ok 'docker build'
+if ($LASTEXITCODE -ne 0) {
+    throw ("docker build failed (exit code $LASTEXITCODE). If apt could not find a package version, " +
+        "the pinned build has left apt.postgresql.org: run without -Pg18Version and -PgvectorVersion " +
+        "to install the current builds, or list them with 'apt-cache madison postgresql-18'.")
+}
 
 docker run -d --name $Name -v "${volume}:/var/lib/postgresql" $drillImage sleep infinity | Out-Null
 Assert-Ok 'docker run'
 Invoke-Sh 'listing the binaries' "$oldBin/postgres --version && $newBin/postgres --version"
+Invoke-Sh 'listing the 18 packages' "dpkg-query -W -f '      installed: `${Package} `${Version}\n' postgresql-18 postgresql-18-pgvector"
 
 # -- 2. The old cluster ---------------------------------------------------
 Write-Host '[2/7] Creating the 18 cluster and loading a small lumina database ...'

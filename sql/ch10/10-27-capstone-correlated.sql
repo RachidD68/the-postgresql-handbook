@@ -11,6 +11,11 @@ SELECT a.full_name,
         WHERE (SELECT count(r.resolution_minutes) FROM ticket AS r
                WHERE r.assigned_agent_id = rival.id) >
               (SELECT count(t.resolution_minutes) FROM ticket AS t
-               WHERE t.assigned_agent_id = a.id))      AS rank_hand_rolled
+               WHERE t.assigned_agent_id = a.id))      AS rank_hand_rolled,
+       round(100.0 *
+             (SELECT count(t.resolution_minutes) FROM ticket AS t
+              WHERE t.assigned_agent_id = a.id) /
+             (SELECT count(t.resolution_minutes) FROM ticket AS t
+              WHERE t.assigned_agent_id IS NOT NULL), 1) AS share_pct
 FROM agent AS a
 ORDER BY resolved DESC, a.full_name;

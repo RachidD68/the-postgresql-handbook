@@ -29,12 +29,16 @@ COMMIT;
 -- [B]
 SHOW lock_timeout;
 
+-- [B]
+ALTER TABLE ticket DROP COLUMN escalated_at;
+
 -- The first attempt waits half a second behind A's ACCESS SHARE lock and
 -- gives up with 55P03 (lock_not_available). That error aborts B's
 -- transaction, so the retry starts with ROLLBACK and a fresh BEGIN. Once A
 -- commits, the same three statements go through. SHOW answers 0: SET LOCAL
 -- ended with each transaction, and nothing else this session does inherits
--- a half-second limit.
+-- a half-second limit. The final DROP COLUMN puts ticket back the way
+-- later chapters expect it.
 --
 -- The timeout that would have removed A without anyone's help is
 -- idle_in_transaction_session_timeout: A was idle inside an open

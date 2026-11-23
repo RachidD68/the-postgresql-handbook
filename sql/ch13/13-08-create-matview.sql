@@ -8,8 +8,8 @@ SELECT date_trunc('month', created_at)::date AS month_of,
        count(resolved_at) AS resolved,
        round(avg(resolution_minutes), 0) AS avg_resolution
 FROM ticket
-GROUP BY month_of
-ORDER BY month_of;
+GROUP BY month_of;
 
 SELECT month_of, filed, hot, resolved, avg_resolution
-FROM mv_monthly_stats;
+FROM mv_monthly_stats
+ORDER BY month_of;

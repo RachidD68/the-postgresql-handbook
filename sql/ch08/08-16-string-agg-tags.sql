@@ -7,5 +7,5 @@ FROM ticket AS t
 JOIN ticket_tag AS tt ON tt.ticket_id = t.id
 JOIN tag AS tg ON tg.id = tt.tag_id
 WHERE t.status = 'open'
-GROUP BY t.reference
+GROUP BY t.id
 ORDER BY t.reference;

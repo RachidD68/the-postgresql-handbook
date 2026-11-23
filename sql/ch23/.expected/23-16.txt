@@ -21,3 +21,5 @@ SET
    ->  Index Scan using kb_article_embedding_hnsw on kb_article
          Order By: (embedding <=> (InitPlan expr_1).col1)
 (7 rows)
+
+RESET

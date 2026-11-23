@@ -3,6 +3,8 @@
 
 -- Fiona changes her email address. In helpdesk_sheet, her address is copied
 -- into EVERY row for every ticket she ever filed — each one must change.
+-- In Listing 2.1 that is three cells: customer_email on LUM-1003, LUM-1015
+-- and LUM-1027.
 --
 -- If one row spells her "Fiona OBrien" (no apostrophe), any correction keyed
 -- on her name misses that row: the sheet then claims two different people

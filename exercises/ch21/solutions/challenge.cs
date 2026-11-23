@@ -2,7 +2,7 @@
 // Run against: scripts/reset-to-chapter.ps1 -Chapter 21
 // Extends NPlusOneDemo (src/Lumina.Data) with the second cure; compiled, with
 // the other C# solutions, by exercises/Exercises.csproj.
-// CompareAllThreeAsync, run at State 21 in the book's container (warmed pool):
+// CompareAllThreeAsync, run at chapter state 21 in the book's container (warmed pool):
 //   loop 49.9 ms | join 1.3 ms | jsonb 3.0 ms
 // 41 round trips against one: 38x. The jsonb query is one round trip like
 // the join, and a little slower because the server assembles the documents.
@@ -13,7 +13,7 @@ using Npgsql;
 public static class NPlusOneCures
 {
     // Cure 2: one query returning each ticket WITH its comments nested —
-    // listing 21.14's shape, widened from one reference to all forty rows.
+    // Listing 21.14's shape, widened from one reference to all forty rows.
     public static async Task<int> JsonDocumentsAsync(NpgsqlDataSource source)
     {
         const string sql = """

@@ -10,7 +10,8 @@
 # Usage:  ./reset-to-chapter.sh <chapter 1-23> [--bulk] [--force]
 #
 # --force skips the safety stop on a server that holds non-Lumina databases.
-# Only Lumina's databases, roles, subscriptions and logical slots are removed.
+# Only Lumina's databases, roles (lumina_api, lumina_app, lumina_readonly,
+# support_agent), subscriptions and logical slots are removed.
 
 set -euo pipefail
 
@@ -86,6 +87,7 @@ runf() {
 run postgres "SELECT 1;" >/dev/null || {
     echo "Cannot reach PostgreSQL. Docker readers: docker compose up -d." >&2
     echo "Native readers: check the service and PGPASSWORD (or pgpass.conf)." >&2
+    echo "On Homebrew, create the role first (createuser -s postgres) or set PGUSER to your login name." >&2
     exit 1
 }
 
@@ -111,15 +113,15 @@ query_scalar() {
     fi
 }
 # -- Dedicated-cluster check --------------------------------------------
-# The reset drops and recreates lumina and lumina_replica and three
+# The reset drops and recreates lumina and lumina_replica and four
 # cluster-wide roles. Harmless on the book's container; on a server that also
 # holds other people's databases it should not happen by accident.
 LUM_DBS="'lumina', 'lumina_replica'"
 others="$(query_scalar postgres "SELECT string_agg(datname, ', ' ORDER BY datname) FROM pg_database WHERE NOT datistemplate AND datname NOT IN ('postgres', $LUM_DBS);")"
 if [ -n "$others" ] && [ "$FORCE" != "1" ]; then
     echo "This server holds databases that are not Lumina's: $others." >&2
-    echo "The reset drops lumina, lumina_replica and the roles lumina_app," >&2
-    echo "lumina_readonly and support_agent, and nothing else. If this server is" >&2
+    echo "The reset drops lumina, lumina_replica and the roles lumina_api," >&2
+    echo "lumina_app, lumina_readonly and support_agent, and nothing else. If this server is" >&2
     echo "shared, point PGHOST/PGPORT at a dedicated one; otherwise add --force." >&2
     exit 1
 fi
@@ -154,8 +156,8 @@ run_tolerant postgres "SELECT pg_terminate_backend(active_pid) FROM pg_replicati
 run_tolerant postgres "SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE $LUM_SLOTS AND NOT active;"
 
 run postgres "DROP DATABASE IF EXISTS lumina WITH (FORCE);"
-# Ch17 roles are cluster-level and survive the drop; remove for a clean State(N).
-run postgres "DROP ROLE IF EXISTS lumina_app, lumina_readonly, support_agent;"
+# Ch14/Ch17 roles are cluster-level and survive the drop; remove for a clean State(N).
+run postgres "DROP ROLE IF EXISTS lumina_api, lumina_app, lumina_readonly, support_agent;"
 run postgres "DROP DATABASE IF EXISTS lumina_replica WITH (FORCE);"
 run postgres "CREATE DATABASE lumina;"
 run postgres "ALTER DATABASE lumina SET jit = off;"

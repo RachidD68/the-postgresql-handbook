@@ -29,7 +29,7 @@ SELECT defaclrole::regrole          AS created_by,
        defaclacl                     AS grants
 FROM pg_default_acl;
 --  postgres | lumina | r | {lumina_app=arw/postgres}
--- One row, and it is listing 17.06's: lumina_app, as intended. Nothing for
+-- One row, and it is Listing 17.6's: lumina_app, as intended. Nothing for
 -- lumina_readonly, so the damage stops at the tables that exist today.
 
 -- The repair: rebuild the small truth instead of subtracting the large lie.

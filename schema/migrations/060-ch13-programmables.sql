@@ -35,8 +35,7 @@ SELECT date_trunc('month', created_at)::date AS month_of,
        count(resolved_at) AS resolved,
        round(avg(resolution_minutes), 0) AS avg_resolution
 FROM lumina.ticket
-GROUP BY month_of
-ORDER BY month_of;
+GROUP BY month_of;
 
 -- REFRESH CONCURRENTLY requires a unique index.
 CREATE UNIQUE INDEX mv_monthly_stats_month_idx

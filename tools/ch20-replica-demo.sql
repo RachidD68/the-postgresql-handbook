@@ -12,7 +12,7 @@ CREATE PUBLICATION lumina_pub FOR TABLE lumina.ticket;
 -- Publisher and subscriber share ONE cluster here, so the slot is created
 -- first and the subscription below uses create_slot = false. A plain
 -- CREATE SUBSCRIPTION would wait on its own transaction and never return
--- (the warning after listing 20.13).
+-- (the warning after Listing 20.13).
 SELECT pg_create_logical_replication_slot('lumina_sub', 'pgoutput');
 
 CREATE DATABASE lumina_replica;
@@ -23,9 +23,10 @@ CREATE DATABASE lumina_replica;
 CREATE SCHEMA lumina;
 -- DDL does not replicate: the subscriber needs the table shape up front.
 -- For real schemas, skip this CREATE SCHEMA and the hand-written table and copy
--- the whole schema's shape (after CREATE EXTENSION citext, pg_trgm, btree_gin):
---   pg_dump -d lumina --schema-only -n lumina |
---       psql -d lumina_replica -v ON_ERROR_STOP=1
+-- the whole schema's shape (after CREATE EXTENSION citext, pg_trgm, btree_gin),
+-- from a shell inside the db container (docker compose exec db bash):
+--   pg_dump -U postgres -d lumina --schema-only -n lumina |
+--       psql -U postgres -d lumina_replica -v ON_ERROR_STOP=1
 -- A one-table dump (-t lumina.ticket) leaves out the ticket_priority enum and
 -- the tables ticket's foreign keys reference, so its CREATE TABLE fails.
 -- The simplified table below declares priority as text for that reason.

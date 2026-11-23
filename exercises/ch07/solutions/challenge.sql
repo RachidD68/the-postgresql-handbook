@@ -18,3 +18,8 @@ ORDER BY reply.id;
 -- produce identical results, so both positions work HERE. It still belongs
 -- in the ON — it is part of what makes the agent join a match, and the query
 -- survives the day someone softens a join to LEFT.
+--
+-- Position is optional; presence is not. author_id points at agent or
+-- customer depending on author_kind, so drop the condition and the query
+-- returns 59 rows: 21 customer replies credited to whichever agent shares
+-- the customer's id.

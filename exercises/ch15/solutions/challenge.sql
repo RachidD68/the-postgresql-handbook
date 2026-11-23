@@ -1,7 +1,7 @@
 -- Solution to Exercise 15.3 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 15
 
--- Cure one, alone: the operator class from listing 15.17.
+-- Cure one, alone: the operator class from Listing 15.17.
 CREATE INDEX ticket_reference_pattern_idx
     ON ticket (reference text_pattern_ops);
 

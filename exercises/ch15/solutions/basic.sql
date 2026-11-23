@@ -10,17 +10,14 @@ SELECT count(*) FROM ticket WHERE channel = 'phone';
 --          Index Cond: (channel = 'phone'::text)
 
 EXPLAIN (COSTS OFF)
-SELECT count(*) FROM ticket WHERE channel = 'email';
+SELECT reference, subject FROM ticket WHERE channel = 'phone';
+--  Index Scan using ticket_channel_idx on ticket
+--    Index Cond: (channel = 'phone'::text)
 
--- The arithmetic: phone is 8,002 of 80,040 tickets (10%), email 32,019
--- (40%). An index earns its keep by excluding most of the table, so a 40%
--- filter is a legitimate candidate for a sequential scan. On the book's
--- pinned settings (random_page_cost = 1.1) the pure count stays an Index
--- Only Scan for both — counting never touches the heap, so selectivity
--- barely matters. Make the query fetch rows under honest disk costs and
--- the 40% filter drifts off the plain index path:
---   SET random_page_cost = 4;
---   EXPLAIN (COSTS OFF) SELECT reference, subject FROM ticket
---   WHERE channel = 'email';
---   ->  Bitmap Heap Scan on ticket  (no longer a plain index scan)
--- Not a malfunction — arithmetic. Chapter 16 makes it visible.
+-- The count never touches the heap, so it is an Index Only Scan; fetching
+-- reference and subject needs the table, so the plan becomes a plain Index
+-- Scan. The deciding property is selectivity: phone is 8,002 of 80,040
+-- tickets (10%), email 32,019 (40%), and the more of the table a filter
+-- matches, the less an index saves over reading everything. On the book's
+-- settings both channels still take the index; Chapter 16 shows the
+-- arithmetic that tips the choice.

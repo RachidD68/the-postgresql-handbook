@@ -2,10 +2,10 @@
 -- Generated from Book/chapters/Ch18/render.js — DO NOT EDIT BY HAND
 -- Requires: scripts/reset-to-chapter.ps1 -Chapter 18
 SELECT 'open transaction' AS held_by, pid::text AS holder,
-       age(backend_xmin) AS xids_held
+       greatest(age(backend_xmin), age(backend_xid)) AS xids_held
 FROM pg_stat_activity
-WHERE backend_xmin IS NOT NULL AND backend_type = 'client backend'
-  AND pid <> pg_backend_pid()
+WHERE (backend_xmin IS NOT NULL OR backend_xid IS NOT NULL)
+  AND backend_type = 'client backend' AND pid <> pg_backend_pid()
 UNION ALL
 SELECT 'prepared transaction', gid, age(transaction)
 FROM pg_prepared_xacts

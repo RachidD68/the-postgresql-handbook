@@ -1,0 +1,12 @@
+BEGIN
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+UPDATE 1
+ reference | maintained | same_as_generated
+-----------+------------+-------------------
+ LUM-1001  | t          | t
+ LUM-1002  | f          |
+(2 rows)
+
+ROLLBACK

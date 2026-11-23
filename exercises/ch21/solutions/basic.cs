@@ -2,14 +2,14 @@
 // Run against: scripts/reset-to-chapter.ps1 -Chapter 21
 // A method in the Lumina.Data idiom (src/Lumina.Data); compiled, with the
 // other C# solutions, by exercises/Exercises.csproj.
-// Run at State 21: the four references below print four rows, LUM-1003 first.
+// Run at chapter state 21: the four references below print four rows, LUM-1003 first.
 
 using Npgsql;
 
 public static class TickedTicketsDemo
 {
     // The colleague's version, for the record. Never write it: each reference
-    // is pasted into the SQL text, which is listing 21.5's hole with a comma.
+    // is pasted into the SQL text, which is Listing 21.5's hole with a comma.
     //
     //   var sql = "SELECT reference, priority::text, subject FROM ticket " +
     //             "WHERE reference IN ('" + string.Join("','", references) + "')";

@@ -6,7 +6,7 @@ namespace Lumina.Data;
 public static class NPlusOneDemo
 {
     // The smell: one query for the list, then one more per row. 1 + N round
-    // trips, each paying the network cost Chapter 20 measured.
+    // trips, each one a full wait on the network.
     public static async Task<int> NPlusOneAsync(NpgsqlDataSource source)
     {
         var references = new List<string>();
@@ -35,7 +35,7 @@ public static class NPlusOneDemo
     }
 
     // The cure: one query that asks the database for the shape you actually
-    // want. The join is SQL you already know — Chapter 7, unchanged.
+    // want. The join is SQL you already know — Chapters 7 and 8, unchanged.
     public static async Task<int> SingleJoinAsync(NpgsqlDataSource source)
     {
         const string sql = """

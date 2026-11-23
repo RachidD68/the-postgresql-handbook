@@ -34,6 +34,8 @@ RESET pg_trgm.similarity_threshold;
 -- Dmitri Volkov at 0.69, then two agents at 1.00: nothing in common with
 -- the input at all, listed only because LIMIT asked for three.
 --
--- The WHERE version is explicit per query; the SET version is what an
--- application configures once at connection time — and it is also what the
--- trigram INDEX path uses, since % is indexable and similarity() > x is not.
+-- The WHERE version is explicit per query; the SET version moves the
+-- threshold out of the query text (use SET LOCAL inside the transaction
+-- behind a pooler, for the reason Chapter 20 gives), and it is what the
+-- trigram INDEX path serves, since % is indexable and similarity() > x is
+-- not.

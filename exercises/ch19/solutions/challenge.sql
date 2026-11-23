@@ -42,7 +42,9 @@ ROLLBACK;
 -- The four sentences:
 -- 1. UNIQUE (reference, region) no longer promises global uniqueness —
 --    the same reference could exist once per region and the database
---    would shrug.
+--    would shrug. Chapter 6's ticket_open_duplicate_guard pays the same
+--    tax: re-created here it must become (customer_id, subject, region),
+--    so it too guards per region only.
 -- 2. One restoration: a small UNPARTITIONED reference registry
 --    (reference text PRIMARY KEY) that every ticket insert writes
 --    through; an application-level allocator is the other route.

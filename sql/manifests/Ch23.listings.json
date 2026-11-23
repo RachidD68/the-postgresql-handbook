@@ -118,7 +118,7 @@
     "slug": "hnsw-vs-exact-plans",
     "run": "exec",
     "chapterState": 23,
-    "lines": 19
+    "lines": 21
   },
   {
     "id": "23-16",
@@ -126,7 +126,7 @@
     "slug": null,
     "expect": "shape",
     "chapterState": 23,
-    "lines": 23
+    "lines": 25
   },
   {
     "id": "23-17",
@@ -134,7 +134,7 @@
     "slug": "ef-search-knob",
     "run": "exec",
     "chapterState": 23,
-    "lines": 13
+    "lines": 15
   },
   {
     "id": "23-18",
@@ -142,7 +142,7 @@
     "slug": null,
     "expect": "match",
     "chapterState": 23,
-    "lines": 12
+    "lines": 14
   },
   {
     "id": "23-19",
@@ -150,7 +150,7 @@
     "slug": "recall-vs-exact",
     "run": "exec",
     "chapterState": 23,
-    "lines": 40
+    "lines": 41
   },
   {
     "id": "23-20",

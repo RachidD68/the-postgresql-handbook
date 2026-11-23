@@ -62,7 +62,7 @@ Seven appendices follow: a native installation guide, a psql survival guide, the
 
 - **PostgreSQL 19** (the book's output was captured on 19.0), via the provided Docker image or natively installed. The image is `pgvector/pgvector:0.8.7-pg19`, pinned by digest in `docker-compose.yml`:
   `pgvector/pgvector:0.8.7-pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5`
-- **.NET 10** / **C# 14** for the three companion projects behind Chapters 21–23 (Npgsql, EF Core, pgvector), plus a Testcontainers test project for Chapter 21
+- **.NET 10** / **C# 14** for the three companion projects behind Chapters 21–23 (Npgsql, EF Core, pgvector), plus Testcontainers test projects for Chapters 21 and 23
 - `psql` for everything else — no ORM, no framework, until Chapter 21
 
 > The first twenty chapters need nothing but PostgreSQL itself and a terminal. This is a SQL-first book: the C# in Chapters 21–23 connects the fluency you've already built to your application, it doesn't teach C#.
@@ -80,21 +80,23 @@ macOS / Linux:
 
 ```bash
 docker compose up -d
-./scripts/reset-to-chapter.sh 22
+./scripts/reset-to-chapter.sh 1
 ```
 
 Windows (PowerShell):
 
 ```powershell
 docker compose up -d
-.\scripts\reset-to-chapter.ps1 -Chapter 22
+.\scripts\reset-to-chapter.ps1 -Chapter 1
 ```
 
-If the shell answers `Permission denied` to the first form, run the script through bash instead: `bash scripts/reset-to-chapter.sh 22`.
+If PowerShell answers that running scripts is disabled on this system, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or call the script as `powershell -ExecutionPolicy Bypass -File .\scripts\reset-to-chapter.ps1 -Chapter 1`. If you downloaded the repository as a zip instead of cloning it, also run `Unblock-File .\scripts\*.ps1`.
 
-That gives you the exact database every Chapter 1–22 listing was verified against. (States 20 and 22 are identical — no migration lands between them.) No Docker? Appendix A covers a native install; the scripts work identically against it, connecting via the standard `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` environment variables (default `localhost:5432` as `postgres`). When a reset script finds no `psql` on your machine, it runs the one inside the `lumina-db` container, so Docker alone is enough.
+If the shell answers `Permission denied` to the first form, run the script through bash instead: `bash scripts/reset-to-chapter.sh 1`.
 
-A reset drops and recreates the `lumina` and `lumina_replica` databases and the three Chapter 17 roles, and removes only the subscriptions and logical replication slots that belong to those databases. Use a server dedicated to the book: if the server holds any other database, the script stops and names it, and `-Force` (`--force` for the shell script) is how you tell it you meant that server.
+That gives you the database Chapter 1 expects. Pass any chapter number to get the state that chapter opens from; each chapter's listings were verified against its own state. No Docker? Appendix A covers a native install; the scripts work identically against it, connecting via the standard `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` environment variables (default `localhost:5432` as `postgres`). When a reset script finds no `psql` on your machine, it runs the one inside the `lumina-db` container, so Docker alone is enough.
+
+A reset drops and recreates the `lumina` and `lumina_replica` databases and the four roles Chapters 14 and 17 create (`lumina_api`, `lumina_app`, `lumina_readonly`, `support_agent`), and removes only the subscriptions and logical replication slots that belong to those databases. Use a server dedicated to the book: if the server holds any other database, the script stops and names it, and `-Force` (`--force` for the shell script) is how you tell it you meant that server.
 
 What `docker compose up -d` starts:
 
@@ -105,13 +107,14 @@ Both ports are bound to the loopback interface, so nothing is reachable from ano
 
 **The data volume.** Since PostgreSQL 18, the images keep their data in a per-version directory under `/var/lib/postgresql`, so the compose file mounts the `lumina-data` volume there. A volume left over from the first edition still holds its PostgreSQL 18 cluster in that version's own directory; the 19 container does not read it and initializes a fresh cluster beside it. If you ran the first edition's compose file, start clean by removing the old volume once with `docker compose down -v`, then run `docker compose up -d` again. That deletes whatever the volume held, and the reset script rebuilds the database.
 
-**Chapter 23 (pgvector) is the one exception.** It needs the pgvector-enabled image specifically, and if you already have a native PostgreSQL install on the default port, `docker compose up -d` will collide with it. Give the container its own port and point the scripts at it:
+**A native server beside the container.** Every default in the book and this repository is the container on port 5432. Chapter 23 needs the pgvector-enabled image, which the compose file already uses for every chapter. If you also run a native PostgreSQL install on 5432, `docker compose up -d` collides with it. In that case give the container another port (Appendix A uses 5433) and point the scripts and the C# projects at it. `LUMINA_DSN` is needed because Npgsql does not read `PGPORT`:
 
 macOS / Linux:
 
 ```bash
 POSTGRES_PORT=5433 docker compose up -d
 PGPORT=5433 PGPASSWORD=lumina ./scripts/reset-to-chapter.sh 23
+export LUMINA_DSN="Host=localhost;Port=5433;Username=postgres;Database=lumina"
 ```
 
 Windows (PowerShell):
@@ -122,9 +125,10 @@ docker compose up -d
 $env:PGPORT     = '5433'
 $env:PGPASSWORD = 'lumina'
 .\scripts\reset-to-chapter.ps1 -Chapter 23
+$env:LUMINA_DSN = 'Host=localhost;Port=5433;Username=postgres;Database=lumina'
 ```
 
-(Or stop your native server and skip the `PGPORT` overrides if you'd rather keep everything on 5432 — either works, just not both servers on the same port.)
+(Or stop your native server and skip these overrides if you'd rather keep everything on 5432. Either works, just not both servers on the same port.)
 
 ### Clone
 
@@ -143,13 +147,22 @@ Runs every listing in Chapter 7 against a fresh `reset-to-chapter` state and che
 
 The harness does not compare result grids. The output the book prints was captured separately by `tools/capture-output.ps1` and is stored in `sql/chNN/.expected/`, one file per printed output, so you can check your own results against those files by eye or with `diff`.
 
-It is also Windows-only for now. It is a PowerShell script that needs a `psql` on the host (unlike `reset-to-chapter`, it has no Docker fallback), and Chapter 14's two-connection listings additionally need `python` with psycopg 3. On macOS or Linux, reset with `reset-to-chapter.sh` and run the files in `sql/chNN/` through `psql` yourself.
+It is also Windows-only for now. It is a PowerShell script that needs a `psql` on the host (unlike `reset-to-chapter`, it has no Docker fallback), and Chapter 14's two-connection listings additionally need `python` with psycopg 3. Those listings (`tools/run-two-conn.py`) open their own TCP connections from `PGHOST`, `PGPORT` and `PGPASSWORD` (default `localhost:5432`), whatever `psql` the harness uses, so point those variables at the server you reset before running Chapter 14. On macOS or Linux, reset with `reset-to-chapter.sh` and run the files in `sql/chNN/` through `psql` yourself.
 
 ### Run a companion project
 
 ```bash
 dotnet build src/LuminaHelpdesk.slnx
 dotnet run --project src/Lumina.Search        # Chapter 23: pgvector hybrid search
+```
+
+Chapter 21's demos run from their own folder. Change to `src/Lumina.Data`, set `PGPASSWORD` to the container's password (`lumina` unless you changed it), and run `dotnet run -- first-query`; every later Chapter 21 demo runs the same way. If the database is not on `localhost:5432`, put a full connection string, `Port` included, in `LUMINA_DSN`:
+
+```bash
+cd src/Lumina.Data
+PGPASSWORD=lumina dotnet run -- first-query
+# not on localhost:5432? e.g.
+# LUMINA_DSN="Host=localhost;Port=5433;Username=postgres;Database=lumina" dotnet run -- first-query
 ```
 
 ### Repository layout
@@ -165,8 +178,8 @@ dotnet run --project src/Lumina.Search        # Chapter 23: pgvector hybrid sear
 | `exercises/chNN/solutions/` | Worked solutions (basic / intermediate / challenge) for all 69 exercises |
 | `scripts/` | `reset-to-chapter.ps1 -Chapter N` (Windows) / `reset-to-chapter.sh N` (macOS/Linux) — rebuild the database to the state chapter N expects |
 | `tools/` | The verification harness (`verify-listings.ps1`) and its companions — output capture (`capture-output.ps1`), output normalisation, and the two-connection runner Chapter 14 describes. Also the drills: `ch18-pitr-drill.ps1` (point-in-time recovery), `ch20-failover-drill.ps1` (manual failover) and `appf-upgrade-drill.ps1` (pg_upgrade 18 → 19, Appendix F) |
-| `src/` | The C# solution for Chapters 21–23: `Lumina.Data` (Npgsql), `Lumina.EfCore` (EF Core), `Lumina.Search` (pgvector), and `Lumina.Data.Tests` (Testcontainers integration test) |
-| `config/` | `book-settings.conf`, the planner settings the book's `EXPLAIN` output was captured under, and `pgadmin-servers.json`, which pre-registers the database in pgAdmin; `pgbouncer.ini` and its user list for the `pooler` profile |
+| `src/` | The C# solution for Chapters 21–23: `Lumina.Data` (Npgsql), `Lumina.EfCore` (EF Core), `Lumina.Search` (pgvector), `Lumina.Data.Tests` (Chapter 21 Testcontainers integration test) and `Lumina.Search.Tests` (Chapter 23 mixed-model search test; needs Docker) |
+| `config/` | `book-settings.conf`, the planner settings the book's `EXPLAIN` output was captured under, and `pgadmin-servers.json`, which pre-registers the database in pgAdmin; `pgbouncer.ini` for the `pooler` profile (PgBouncer's user list is generated from `POSTGRES_PASSWORD` at start-up) |
 | `k8s/` | Appendix G's CloudNativePG lab: a kind cluster, the pinned operator install, the Lumina `Cluster`, backups to an in-cluster object store, and a restore |
 
 ## Chapter state

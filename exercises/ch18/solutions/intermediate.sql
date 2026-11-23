@@ -47,5 +47,5 @@ DROP TABLE comment_scratch;
 -- rewrites never grew the file. The final REPACK compacted it to
 -- 24 kB. The two-sentence moral: plain VACUUM reclaims dead versions for
 -- REUSE (n_dead_tup to 0, size flat) while only REPACK returns bytes
--- to the filesystem; the number autovacuum keeps low is n_dead_tup, and
--- keeping it low DURING churn is exactly why the file never ballooned.
+-- to the filesystem; the file stopped growing after the first pass because
+-- each VACUUM handed the dead space back for the next pass to reuse.

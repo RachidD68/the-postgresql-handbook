@@ -77,7 +77,7 @@ public sealed class TicketLookupTests : IAsyncLifetime
 
     // schema/000-*.sql, 010-*.sql, then migrations/020-*.sql onward. The numeric
     // prefixes are unique across both folders, so the file name alone orders them.
-    private static IEnumerable<string> SchemaFiles()
+    internal static IEnumerable<string> SchemaFiles()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null

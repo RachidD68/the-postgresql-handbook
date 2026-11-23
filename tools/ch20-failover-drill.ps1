@@ -21,7 +21,7 @@ The password is taken from $env:POSTGRES_PASSWORD, or `lumina` when it is unset.
 param(
     [ValidateSet('all', 'setup', 'failover', 'rejoin', 'failback')]
     [string]$Step = 'all',
-    [string]$ComposeFile = (Join-Path $PSScriptRoot '..\docker-compose.yml'),
+    [string]$ComposeFile = (Join-Path (Split-Path $PSScriptRoot -Parent) 'docker-compose.yml'),
     [string]$Project = '',
     [string]$ReplicaVolume = 'lumina-replica-data'
 )

@@ -77,7 +77,7 @@
     "slug": "create-subscription",
     "run": "none",
     "chapterState": 20,
-    "lines": 16
+    "lines": 19
   },
   {
     "id": "20-14",
@@ -93,7 +93,7 @@
     "slug": "sequence-sync",
     "run": "none",
     "chapterState": 20,
-    "lines": 4
+    "lines": 7
   },
   {
     "id": "20-16",

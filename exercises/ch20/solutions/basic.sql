@@ -38,7 +38,7 @@
 -- What allowed it: nothing fenced the old primary. It started up still
 -- believing it was in charge and took the write without complaint, and it
 -- would have taken a client's just as readily (db is first in the host
--- list of listing 20.09). Keeping a returning primary from accepting
+-- list of Listing 20.9). Keeping a returning primary from accepting
 -- writes is the part of failover the drill leaves out and Patroni's leader
 -- lease supplies. The failback lost nothing because it was planned: the
 -- primary was stopped cleanly and shipped its last WAL before it exited.

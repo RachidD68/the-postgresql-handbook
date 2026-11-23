@@ -61,7 +61,8 @@ public static class TransactionDemo
                 or PostgresErrorCodes.DeadlockDetected)      // 40P01
             {
                 // Neither code is an error to log; each is a transaction to retry.
-                await tx.RollbackAsync();
+                // No RollbackAsync here: when COMMIT itself fails, the transaction
+                // is already over. Disposing tx rolls back whatever is still open.
                 if (attempt == maxAttempts) throw;
                 await Task.Delay(50 * attempt);
             }

@@ -4,12 +4,13 @@
 --              (the chapter's search_tsv column and GIN index)
 
 -- Lowercase, strip everything but letters and digits, guard the empty
--- string, append :* and compile once in the FROM.
+-- string, append :* and compile once in the FROM, as a CROSS JOIN.
 SELECT t.reference, t.subject
-FROM ticket AS t,
-     to_tsquery('english',
-                NULLIF(regexp_replace(lower('Webh!'), '[^a-z0-9]', '', 'g'), '')
-                || ':*') AS q
+FROM ticket AS t
+CROSS JOIN to_tsquery(
+    'english',
+    NULLIF(regexp_replace(lower('Webh!'), '[^a-z0-9]', '', 'g'), '') || ':*'
+) AS q
 WHERE t.search_tsv @@ q
 ORDER BY t.reference;
 
@@ -19,10 +20,11 @@ ORDER BY t.reference;
 -- NULL, NULL || ':*' is NULL, and a NULL tsquery matches nothing: no rows,
 -- no error.
 SELECT t.reference, t.subject
-FROM ticket AS t,
-     to_tsquery('english',
-                NULLIF(regexp_replace(lower('!!!'), '[^a-z0-9]', '', 'g'), '')
-                || ':*') AS q
+FROM ticket AS t
+CROSS JOIN to_tsquery(
+    'english',
+    NULLIF(regexp_replace(lower('!!!'), '[^a-z0-9]', '', 'g'), '') || ':*'
+) AS q
 WHERE t.search_tsv @@ q
 ORDER BY t.reference;
 

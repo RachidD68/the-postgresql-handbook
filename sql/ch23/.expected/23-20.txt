@@ -6,19 +6,19 @@ BEGIN
 SET
  ef_search | recall
 -----------+--------
- 10        |  0.916
+ 10        |  0.928
 (1 row)
 
 SET
  ef_search | recall
 -----------+--------
- 40        |  0.966
+ 40        |  0.940
 (1 row)
 
 SET
  ef_search | recall
 -----------+--------
- 200       |  0.988
+ 200       |  0.940
 (1 row)
 
 COMMIT

@@ -1,6 +1,7 @@
 -- Solution to Exercise 23.1 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 23
---              (pgvector container, port 5433)
+--              (needs pgvector: the companion container has it; on a
+--              native install see Appendix A)
 
 -- Fetch article 49's own embedding as the query vector:
 SELECT embedding AS qv

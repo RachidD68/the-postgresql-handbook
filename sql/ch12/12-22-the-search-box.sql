@@ -5,7 +5,7 @@ SELECT t.reference, c.company_name,
        round(ts_rank(t.search_tsv, q)::numeric, 4) AS rank,
        ts_headline('english', t.subject, q) AS matched_title
 FROM ticket AS t
-JOIN customer AS c ON c.id = t.customer_id,
-     websearch_to_tsquery('english', 'export or crash') AS q
+JOIN customer AS c ON c.id = t.customer_id
+CROSS JOIN websearch_to_tsquery('english', 'export or crash') AS q
 WHERE t.search_tsv @@ q
 ORDER BY rank DESC, t.reference;

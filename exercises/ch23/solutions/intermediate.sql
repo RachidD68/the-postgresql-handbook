@@ -1,6 +1,7 @@
 -- Solution to Exercise 23.2 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 23
---              (pgvector container, port 5433)
+--              (needs pgvector: the companion container has it; on a
+--              native install see Appendix A)
 
 -- The scanner question's query vector, exactly as §5 obtained it:
 SELECT embedding AS qv
@@ -24,7 +25,7 @@ LIMIT 5;
 SELECT id, title, distance FROM team1_search;
 
 BEGIN;
-SET LOCAL enable_seqscan = off;     -- diagnostic only, as listing 23.30:
+SET LOCAL enable_seqscan = off;     -- diagnostic only, as Listing 23.30:
 SET LOCAL enable_bitmapscan = off;  -- leave the planner nothing but the HNSW
 
 -- 2. Forced through the graph: three rows, though team 1 owns twenty articles.
@@ -50,7 +51,7 @@ COMMIT;
 -- enough that the planner chooses the graph by itself, run 2 is what your
 -- users get unless you set it.
 --
--- The inner join also quietly dropped every article whose ticket_id is
+-- The inner join also dropped every article whose ticket_id is
 -- NULL (133 of the 200: general knowledge distilled from no ticket).
 -- Decide whether that is a feature before your users decide for you — a
 -- LEFT JOIN with "t.team_id = 1 OR kb.ticket_id IS NULL" is the other

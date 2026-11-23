@@ -4,7 +4,7 @@
 INSERT INTO tag (name, description)
 VALUES ('data-import', 'Bulk and file-based imports into the product')
 RETURNING id, name;
--- Returns id 21: the seed's twenty tags end at 20.
+-- Returns id 21 on a fresh reset: the seed's twenty tags end at 20.
 
 DELETE FROM tag
 WHERE name = 'data-import'

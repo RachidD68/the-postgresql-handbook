@@ -14,7 +14,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 --   embedding        — the semantic fingerprint (Ch23 §2). 768 dims: a common
 --                      sentence-embedding width; the number is the model's, not
 --                      PostgreSQL's, and vector(n) simply pins it.
---   embedding_model  — store the model's identity NEXT TO the vector (§4 proTip).
+--   embedding_model  — store the model's identity NEXT TO the vector (§2 proTip).
 --                      Re-embedding under a new model means rewriting this column
 --                      and the vectors together; without it you cannot tell which
 --                      rows are stale. The book's fixtures are model-free and

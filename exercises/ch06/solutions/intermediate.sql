@@ -1,7 +1,7 @@
 -- Solution to Exercise 6.2 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 6
 
--- Listing 06-17's pattern with a priority where the agent was. The whole
+-- Listing 6.17's pattern with a priority where the agent was. The whole
 -- experiment sits inside a transaction that is rolled back, so the scratch
 -- table leaves no trace.
 BEGIN;

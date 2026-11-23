@@ -1,12 +1,15 @@
 -- Solution to Exercise 23.3 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 23
---              (pgvector container, port 5433)
+--              (needs pgvector: the companion container has it; on a
+--              native install see Appendix A)
 --
 -- Recall@10 of sign bits against exact cosine search, with and without the
--- re-rank of listing 23.21. Every scan here is exact (no ORDER BY below
--- matches an index), so the numbers repeat on every run.
+-- re-rank of Listing 23.21. Every scan here is exact because the planner
+-- prefers a sequential scan at 200 rows. The id tiebreak only makes equal
+-- distances repeatable; on a larger table hide the operator with + 0, as
+-- Listing 23.19 does.
 
--- Ground truth, listing 23.19's way: for each of fifty query articles, its
+-- Ground truth, Listing 23.19's way: for each of fifty query articles, its
 -- ten nearest OTHER articles by exact cosine distance.
 CREATE TEMP TABLE truth AS
 SELECT q.id AS query_id, n.id
@@ -39,11 +42,11 @@ LEFT JOIN (SELECT q.id AS query_id, n.id
            WHERE q.id <= 50) AS r USING (query_id, id);
 
 EXECUTE recall_at_10(10);   -- bits alone:        0.884
-EXECUTE recall_at_10(20);   -- listing 23.21's:   1.000
+EXECUTE recall_at_10(20);   -- Listing 23.21's:   1.000
 EXECUTE recall_at_10(11);   --                    0.966
 EXECUTE recall_at_10(12);   -- the fewest at 1.0: 1.000
 
--- FINDINGS (real run, container State 23):
+-- FINDINGS (real run, chapter state 23):
 --
 -- Ten candidates IS the bits-only answer. Re-ranking reorders a list and
 -- cannot add to it, and recall@10 asks only which ten came back, not in
@@ -58,4 +61,4 @@ EXECUTE recall_at_10(12);   -- the fewest at 1.0: 1.000
 -- Do not carry that figure anywhere: the fixture's clusters are far tighter
 -- than a real model's, and the over-fetch factor is a dial you set by
 -- running exactly this measurement on your own vectors, as you set
--- ef_search in listing 23.19.
+-- ef_search in Listing 23.19.

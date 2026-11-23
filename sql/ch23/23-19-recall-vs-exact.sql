@@ -31,7 +31,8 @@ LEFT JOIN (SELECT q.id AS query_id, n.id
            CROSS JOIN LATERAL (SELECT b.id
                                FROM kb_blend AS b
                                ORDER BY b.embedding <=> q.embedding
-                               LIMIT 10) AS n) AS ann USING (query_id, id);
+                               LIMIT 10) AS n
+           WHERE q.id <= 50) AS ann USING (query_id, id);
 
 BEGIN;
 SET LOCAL hnsw.ef_search = 10;

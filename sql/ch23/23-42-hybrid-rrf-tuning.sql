@@ -31,7 +31,7 @@ WITH vector_hits AS (
 SELECT id, coalesce(v.title, l.title) AS title,
        v.rank AS vec, l.rank AS lex,
        round((coalesce(:w_vector / (:k + v.rank), 0)
-            + coalesce(:w_lexical / (:k + l.rank), 0))::numeric, 3) AS rrf_score
+            + coalesce(:w_lexical / (:k + l.rank), 0))::numeric, 5) AS rrf_score
 FROM vector_hits AS v
 FULL OUTER JOIN lexical_hits AS l USING (id)
 ORDER BY rrf_score DESC, id

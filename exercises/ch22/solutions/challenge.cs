@@ -31,7 +31,7 @@ public class TicketWriteService(LuminaDbContext db)
 
 public static class TicketWriteProof
 {
-    // The proof, two contexts, as listing 22.19's demo staged it.
+    // The proof, two contexts, as Listing 22.19's demo staged it.
     public static void Run()
     {
         using var mine = new LuminaDbContext(logSql: true);

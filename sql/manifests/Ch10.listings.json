@@ -213,7 +213,7 @@
     "slug": "capstone-correlated",
     "run": "exec",
     "chapterState": 10,
-    "lines": 13
+    "lines": 18
   },
   {
     "id": "10-28",
@@ -221,7 +221,7 @@
     "slug": "capstone-groupby",
     "run": "exec",
     "chapterState": 10,
-    "lines": 14
+    "lines": 19
   },
   {
     "id": "10-29",

@@ -3,10 +3,10 @@
 -- Requires: scripts/reset-to-chapter.ps1 -Chapter 14
 BEGIN;
 
-CREATE ROLE lumina_app LOGIN;
-ALTER ROLE lumina_app SET statement_timeout = '30s';
-ALTER ROLE lumina_app SET idle_in_transaction_session_timeout = '60s';
+CREATE ROLE lumina_api LOGIN;
+ALTER ROLE lumina_api SET statement_timeout = '30s';
+ALTER ROLE lumina_api SET idle_in_transaction_session_timeout = '60s';
 
-SELECT rolname, rolconfig FROM pg_roles WHERE rolname = 'lumina_app';
+SELECT rolname, rolconfig FROM pg_roles WHERE rolname = 'lumina_api';
 
 ROLLBACK;

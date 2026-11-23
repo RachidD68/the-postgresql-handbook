@@ -8,10 +8,15 @@ WITH per_agent AS (
     FROM agent AS a
     LEFT JOIN ticket AS t ON t.assigned_agent_id = a.id
     GROUP BY a.id
+),
+total AS (
+    SELECT sum(resolved) AS resolved FROM per_agent
 )
 SELECT me.full_name, me.resolved, me.avg_minutes,
-       count(better.id) + 1 AS rank_by_join
+       count(better.id) + 1 AS rank_by_join,
+       round(100.0 * me.resolved / total.resolved, 1) AS share_pct
 FROM per_agent AS me
+CROSS JOIN total
 LEFT JOIN per_agent AS better ON better.resolved > me.resolved
-GROUP BY me.id, me.full_name, me.resolved, me.avg_minutes
+GROUP BY me.id, me.full_name, me.resolved, me.avg_minutes, total.resolved
 ORDER BY me.resolved DESC, me.full_name;

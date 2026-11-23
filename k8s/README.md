@@ -65,6 +65,16 @@ The script installs CloudNativePG, then cert-manager (the Barman Cloud plugin
 needs it for the certificates it talks to the operator with), then the plugin,
 and waits for each deployment.
 
+On macOS or Linux, run it with PowerShell 7 (`pwsh k8s/install-operators.ps1`);
+it uses only cross-platform cmdlets. Without PowerShell, download the three
+URLs at the top of the script, check each file against its pin with
+`sha256sum`, and apply them in the same order with
+`kubectl apply --server-side -f <file>`. The other code blocks here are
+PowerShell too, but apart from the password lines in section 3 and the
+`$primary` variable in section 6 they are plain `kubectl` and run unchanged in
+any shell. The `kubectl cnpg` checksum in the table above is for the Windows
+archive; the release page publishes checksums for the others.
+
 ## 2. The object store and the database
 
 ```powershell
@@ -104,9 +114,15 @@ $env:PGPASSWORD = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($p
 psql -h 127.0.0.1 -p 5440 -U lumina -d lumina
 ```
 
-The database is empty apart from the `vector` extension. The book's
+The database starts empty apart from the `vector` extension. The book's
 `scripts/reset-to-chapter.ps1` is written for the compose container and is not
-wired to this cluster.
+wired to this cluster. So that the later steps have something to prove, create
+a marker table now and write its first row:
+
+```powershell
+kubectl exec -n lumina lumina-1 -c postgres -- psql -d lumina -c "CREATE TABLE drill (id integer PRIMARY KEY, note text)"
+kubectl exec -n lumina lumina-1 -c postgres -- psql -d lumina -c "INSERT INTO drill VALUES (1, 'before the backup')"
+```
 
 ## 4. Back up
 
@@ -115,8 +131,8 @@ kubectl apply -f k8s/backup.yaml
 kubectl get backup -n lumina
 ```
 
-`lumina-first` reaches the `completed` phase in under a minute on an empty
-database. `lumina-nightly` is the standing order: 02:00 every night.
+`lumina-first` reaches the `completed` phase in under a minute on a database
+this small. `lumina-nightly` is the standing order: 02:00 every night.
 
 ## 5. Switch over, then fail over
 
@@ -127,7 +143,17 @@ kubectl get pods -n lumina -l cnpg.io/cluster=lumina -L cnpg.io/instanceRole
 
 A switchover is planned: the operator shuts the primary down cleanly, promotes
 the instance you named, and brings the old primary back as a standby. It took
-about twenty seconds here. For the unplanned version, delete the primary's pod
+about twenty seconds here. Row 1 was written on `lumina-1`; read it on the new
+primary, write a second row there, and read both back on the old one:
+
+```powershell
+kubectl exec -n lumina lumina-2 -c postgres -- psql -d lumina -c "SELECT * FROM drill"
+kubectl exec -n lumina lumina-2 -c postgres -- psql -d lumina -c "INSERT INTO drill VALUES (2, 'after the switchover')"
+kubectl exec -n lumina lumina-1 -c postgres -- psql -d lumina -c "SELECT * FROM drill"
+```
+
+Row 2 exists in no base backup: only archived WAL can carry it into the
+restore in section 6. For the unplanned version, delete the primary's pod
 and watch the operator promote a standby and rebuild the pod as a replica:
 
 ```powershell
@@ -138,17 +164,21 @@ kubectl get pods -n lumina -l cnpg.io/cluster=lumina -L cnpg.io/instanceRole --w
 ## 6. Restore
 
 ```powershell
-kubectl exec -n lumina lumina-1 -c postgres -- psql -d lumina -c "SELECT pg_switch_wal()"
+$primary = kubectl get pods -n lumina -l cnpg.io/cluster=lumina,cnpg.io/instanceRole=primary -o name
+kubectl exec -n lumina $primary -c postgres -- psql -d lumina -c "SELECT pg_switch_wal()"
 kubectl apply -f k8s/restore.yaml
 kubectl wait --for=condition=Ready cluster/lumina-restore -n lumina --timeout=300s
-kubectl exec -n lumina lumina-restore-1 -c postgres -- psql -d lumina -c "\dt"
+kubectl exec -n lumina lumina-restore-1 -c postgres -- psql -d lumina -c "SELECT * FROM drill"
 ```
 
 The restore is a new cluster, `lumina-restore`, next to the original. It
-recovers the base backup plus every archived WAL segment. A segment is archived
-when it fills or after five minutes (`archive_timeout`), so `pg_switch_wal()`
-on the current primary (use whichever instance is primary at that point) is how
-you make sure your last few changes are in the archive before a drill.
+recovers the base backup plus every archived WAL segment, so the last command
+returns both rows: row 1 from the base backup and row 2 from the archive. A
+fresh `initdb` would have no `drill` table at all. A segment is archived when
+it fills or after five minutes (`archive_timeout`), so `pg_switch_wal()` is how
+you make sure your last few changes are in the archive before a drill. It runs
+only on a primary, and after section 5 that can be any of the three, hence the
+first line, which asks for the pod that carries the primary label.
 
 ## Clean up
 
@@ -161,8 +191,8 @@ Docker's cache.
 
 ## What this lab is not
 
-A kind cluster is three containers on one machine sharing one disk. It shows
+A kind cluster is four containers on one machine, sharing one disk. It shows
 what the operator does, not how a production cluster performs or survives. The
 object store here lives inside the cluster it backs up, the instances have no
-CPU or memory requests, and nothing is encrypted at rest. Appendix G says what
-changes when it is real.
+CPU or memory requests, and nothing is encrypted at rest. Appendix G places the
+lab beside Chapters 18 and 20; it is not a production recipe.

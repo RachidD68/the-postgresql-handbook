@@ -10,3 +10,5 @@ SET
   49 | Print jobs stall in the spooler queue
  145 | Print jobs stall in the spooler queue
 (3 rows)
+
+RESET

@@ -6,11 +6,11 @@ SELECT t.reference, t.subject, tm.name AS team, t.priority, t.created_at
 FROM ticket AS t
 JOIN team AS tm ON tm.id = t.team_id
 WHERE t.status = 'open'
-  AND t.assigned_agent_id IS NULL
-ORDER BY t.created_at;
+  AND t.assigned_agent_id IS NULL;
 
-SELECT * FROM v_unassigned_ticket;
--- Two rows: LUM-1036 and LUM-1039, oldest first.
+SELECT * FROM v_unassigned_ticket ORDER BY created_at;
+-- Two rows: LUM-1036 and LUM-1039, oldest first. The ORDER BY belongs to
+-- the query that reads the view, not to the view.
 
 -- Why no LEFT JOIN is safe here: v_open_ticket LEFT-joins agent to keep
 -- open tickets that have no agent. This view keeps ONLY agentless tickets —

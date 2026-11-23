@@ -264,5 +264,21 @@
     "expect": "match",
     "chapterState": 13,
     "lines": 12
+  },
+  {
+    "id": "13-34",
+    "kind": "sql",
+    "slug": "tsvector-trigger",
+    "run": "exec",
+    "chapterState": 13,
+    "lines": 32
+  },
+  {
+    "id": "13-35",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "match",
+    "chapterState": 13,
+    "lines": 12
   }
 ]

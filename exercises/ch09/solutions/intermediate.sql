@@ -1,5 +1,6 @@
 -- Solution to Exercise 9.2 — The PostgreSQL Handbook, Appendix D.
 -- Run against: scripts/reset-to-chapter.ps1 -Chapter 9
+--              (a fresh reset: all 121 events must be in ticket_event)
 
 -- Rolled back at the end, so the log is intact for the next exercise.
 BEGIN;

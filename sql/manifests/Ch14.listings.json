@@ -284,7 +284,7 @@
     "id": "14-36",
     "kind": "sql",
     "slug": "optimistic-xmin",
-    "run": "exec",
+    "run": "fragment",
     "chapterState": 14,
     "lines": 9
   },

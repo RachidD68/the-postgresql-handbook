@@ -5,7 +5,7 @@
 
 -- Listing 20.12 may have already created this while you followed the
 -- chapter; drop it first so the exercise runs from either starting point.
--- (If lumina_sub from listing 20.13 is still subscribed there, drop it
+-- (If lumina_sub from Listing 20.13 is still subscribed there, drop it
 -- before running this file: \c lumina_replica, DROP SUBSCRIPTION lumina_sub.
 -- A database that holds a subscription cannot be dropped. The chapter's
 -- route keeps the database instead: TRUNCATE lumina.ticket CASCADE.)
@@ -49,9 +49,9 @@ CREATE TABLE lumina.ticket (
 -- Back on the publisher. First the number the subscriber has to match:
 \c lumina
 SELECT count(*) AS publisher_open FROM ticket WHERE status = 'open';
--- 6,547 at State 20.
+-- 6,547 at chapter state 20.
 
--- The row-filtered publication (listing 20.14's shape).
+-- The row-filtered publication (Listing 20.14's shape).
 CREATE PUBLICATION open_board FOR TABLE ticket
     WHERE (status = 'open');
 
@@ -96,7 +96,10 @@ WHERE reference IN ('LUM-90001', 'LUM-90002');
 -- Cleanup, IN ORDER — subscription first (this also removes the
 -- publisher-side slot), then the publication. A row-filtered publication
 -- left standing blocks every UPDATE and DELETE on the publisher's ticket
--- table, because status is not part of the replica identity.
+-- table, because status is not part of the replica identity. A feed meant
+-- to stay needs ALTER TABLE ticket REPLICA IDENTITY FULL first (or a unique
+-- index that includes status, named as the identity), so the filter can be
+-- checked against the old row.
 DROP SUBSCRIPTION open_sub;
 
 \c lumina
