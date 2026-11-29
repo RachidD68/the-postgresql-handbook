@@ -22,7 +22,19 @@ This book teaches **PostgreSQL** the way you will actually use it — through on
 
 Across five parts and twenty-three chapters you go from schema design and CRUD through relational thinking — joins, aggregation, subqueries and CTEs, window functions — into what makes PostgreSQL PostgreSQL: JSONB beside relational columns, full-text search, server-side functions and triggers, and MVCC concurrency explained without hand-waving. The back half is operations: indexes, EXPLAIN and query tuning, security and row-level security, backups and monitoring, partitioning, and streaming replication with connection pooling. The last three chapters connect it to application code — raw Npgsql, EF Core, and pgvector for semantic and hybrid search.
 
-Every SQL listing in this repository is real, executable SQL. Each one runs against a live PostgreSQL 19 through an automated harness before it is allowed into the book, and the `psql` output printed under it is captured from that run — never typed by hand. The seed data is deterministic (a fixed random seed, a fixed timestamp anchor), so the rows you get on your machine are the rows in the book, in the book's order.
+The book is 675 pages in its second edition: twenty-three chapters, seven appendices, 69 exercises with worked solutions, and 69 figures.
+
+An automated harness ran 364 of the book's 373 SQL listings against a live PostgreSQL 19, each at the chapter state it assumes: a listing meant to succeed had to succeed, and a listing meant to fail had to fail with the error code the text names. The other nine are environment commands (creating a database, promoting a standby). The harness checks how each listing ends, not the rows it returns; most printed result grids are read in from captured runs rather than typed. The seed data is deterministic (a fixed random seed, a fixed timestamp anchor), so after a reset the grid you get should be the one in the book. All 69 exercise solutions go through the same harness.
+
+## What's new in the second edition
+
+- **PostgreSQL 19**, pgvector 0.8.7, .NET 10 and EF Core 10. One pgvector image, pinned by digest, serves every chapter.
+- **Two new appendices:** F, upgrading and configuring a production server (pg_upgrade with `--check`, the settings that matter); G, PostgreSQL on RDS, Azure and Cloud SQL, and a CloudNativePG lab on a local kind cluster (`k8s/`).
+- **Operations drills you can run:** point-in-time recovery (`tools/ch18-pitr-drill.ps1`), manual failover (`tools/ch20-failover-drill.ps1`), and a major-version upgrade (`tools/appf-upgrade-drill.ps1`), plus `replica` and `pooler` compose profiles for Chapter 20.
+- **New material across the chapters:** upsert and MERGE, exclusion and deferrable constraints, percentiles, JSON_TABLE, tunable full-text search, function volatility, timeouts, generic plans, TLS and predefined roles, REPACK, and an expanded pgvector chapter (filtered search, halfvec, binary quantization, recall measured against exact search, hybrid search).
+- **Corrections to first-edition advice,** including a C# retry loop that now retries a serialization failure raised at COMMIT (with a test), and row-level security that sets the tenant per transaction so it holds behind a connection pooler.
+
+First-edition code is under the tag `v1.0`; this edition is `v2.0` and the `master` branch.
 
 ## Table of Contents
 
