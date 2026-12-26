@@ -17,13 +17,19 @@ public static class TransactionDemo
             try
             {
                 // Both writes commit together or not at all — Chapter 14's
-                // resolve-and-refund pair, now as application code.
+                // resolve-and-refund pair, now as application code. The guard is
+                // on the refund itself: a ticket that already has a refund_issued
+                // event matches nothing, whatever its status has become since.
                 int resolved;
                 await using (var resolve = new NpgsqlCommand(
                     """
-                    UPDATE ticket
+                    UPDATE ticket AS t
                     SET status = 'resolved', resolved_at = '2026-01-15 09:20:00+00'
-                    WHERE reference = $1 AND status <> 'resolved';
+                    WHERE t.reference = $1
+                      AND t.status IN ('open', 'waiting_on_customer')
+                      AND NOT EXISTS (SELECT 1 FROM ticket_event AS e
+                                      WHERE e.ticket_id = t.id
+                                        AND e.event_kind = 'refund_issued');
                     """, connection, tx))
                 {
                     resolve.Parameters.AddWithValue("LUM-1031");
@@ -32,10 +38,11 @@ public static class TransactionDemo
 
                 if (resolved == 0)
                 {
-                    // Already resolved by an earlier run. A second refund event
-                    // would be a second refund, so leave without writing.
+                    // Not open, already refunded, or no such ticket: the row count
+                    // cannot say which, and none of the three is a refund to record.
                     await tx.RollbackAsync();
-                    Console.WriteLine("Already resolved; no refund recorded.");
+                    Console.WriteLine(
+                        "No refund: not open, already refunded, or not found.");
                     return;
                 }
 

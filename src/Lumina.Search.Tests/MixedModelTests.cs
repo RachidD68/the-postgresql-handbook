@@ -7,7 +7,7 @@ using Xunit;
 namespace Lumina.Search.Tests;
 
 /// <summary>
-/// Chapter 23 §2's rule, under test: vectors from different embedding models
+/// Chapter 23's pair rule (embedding, embedding_model), under test: vectors from different embedding models
 /// are not comparable, so a search must only ever rank rows embedded by the
 /// query's own model. The trap is a table mid re-embed: a row stored by
 /// another model can sit at distance zero from the query vector by accident,

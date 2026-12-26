@@ -32,3 +32,6 @@ ORDER BY t.reference;
 -- needs two fields from the SAME newest comment; as two scalar subqueries
 -- the ORDER BY ... LIMIT 1 runs twice and must agree twice. The LATERAL
 -- fetches the row once and lets jsonb_build_object pick it apart.
+--
+-- All four tickets have tags. A ticket with none would serve "tags": null;
+-- wrap the subquery in coalesce(..., '[]'::jsonb) when the client expects an array.

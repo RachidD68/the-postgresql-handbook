@@ -34,6 +34,17 @@ cluster, and deleting the cluster does not switch it back.
 | Object store | `rustfs/rustfs:1.0.6` | `sha256:ee717072290bec9b11abfc0365f8310b00df1cd9b3639943edae47bdef05044a` |
 | `kubectl cnpg` plugin (Windows x86_64) | 1.30.2 | archive `sha256:3cd6dae07bc9176a1808b86e8e7f06df438d030c4288fc85e352fc67c355612e` |
 
+The lab was run on CloudNativePG 1.30.2 and stays pinned to it. The project
+supports the 1.30 line until 2027-03-10 and lists Kubernetes 1.37, the node
+version here, as tested but not supported on it. CloudNativePG 1.31.0
+(2026-12-10) supports Kubernetes 1.37; this lab has not been run on it. Its
+release notes list what differs for a lab like this one: a new cluster's
+`smartShutdownTimeout` defaults to 0 (180 seconds in 1.30), a database the
+operator creates no longer grants `CONNECT` to `PUBLIC`, instances are
+bootstrapped by an init container and not a separate `Job`, and upgrading the
+operator restarts every cluster once. To try 1.31, change the version and the
+SHA-256 in `install-operators.ps1` together.
+
 The two images this folder's own manifests name are pinned by tag and digest.
 The three upstream manifests name their images by tag only, so the pin is the
 checksum of the manifest file, which `install-operators.ps1` verifies before it

@@ -1,7 +1,6 @@
- merge_action | id |  name   |              description
---------------+----+---------+---------------------------------------
- UPDATE       |  6 | webhook | Outbound webhook delivery and retries
- INSERT       | 35 | webinar | Live training sessions
-(2 rows)
+ id |  name   |             description
+----+---------+-------------------------------------
+  2 | billing | Charges, plans, and payment methods
+(1 row)
 
-MERGE 2
+INSERT 0 1

@@ -1,0 +1,23 @@
+BEGIN
+GRANT
+SET
+SET
+ own_open
+----------
+        6
+(1 row)
+
+ through_view
+--------------
+         6547
+(1 row)
+
+RESET
+ALTER VIEW
+SET
+ through_view
+--------------
+            6
+(1 row)
+
+ROLLBACK

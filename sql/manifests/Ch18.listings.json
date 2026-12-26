@@ -125,7 +125,7 @@
     "slug": "per-table-tuning",
     "run": "exec",
     "chapterState": 18,
-    "lines": 4
+    "lines": 3
   },
   {
     "id": "18-20",
@@ -133,7 +133,7 @@
     "slug": "freeze-blockers",
     "run": "exec",
     "chapterState": 18,
-    "lines": 13
+    "lines": 17
   },
   {
     "id": "18-21",
@@ -152,7 +152,7 @@
     "lines": 9
   },
   {
-    "id": "18-33",
+    "id": "18-23",
     "kind": "psql-output",
     "slug": null,
     "expect": "illustrative",
@@ -160,7 +160,7 @@
     "lines": 8
   },
   {
-    "id": "18-23",
+    "id": "18-24",
     "kind": "sql",
     "slug": "activity-triage",
     "run": "exec",
@@ -168,7 +168,7 @@
     "lines": 6
   },
   {
-    "id": "18-24",
+    "id": "18-25",
     "kind": "psql-output",
     "slug": null,
     "expect": "illustrative",
@@ -176,7 +176,7 @@
     "lines": 5
   },
   {
-    "id": "18-25",
+    "id": "18-26",
     "kind": "sql",
     "slug": "cancel-or-terminate",
     "run": "none",
@@ -184,7 +184,7 @@
     "lines": 3
   },
   {
-    "id": "18-26",
+    "id": "18-27",
     "kind": "sql",
     "slug": "cache-hit-ratio",
     "run": "exec",
@@ -192,7 +192,7 @@
     "lines": 6
   },
   {
-    "id": "18-27",
+    "id": "18-28",
     "kind": "psql-output",
     "slug": null,
     "expect": "illustrative",
@@ -201,11 +201,11 @@
   },
   {
     "id": "18-29",
-    "kind": "psql-output",
-    "slug": null,
-    "expect": "illustrative",
+    "kind": "sql",
+    "slug": "will-it-stop",
+    "run": "exec",
     "chapterState": 18,
-    "lines": 9
+    "lines": 15
   },
   {
     "id": "18-30",
@@ -213,10 +213,26 @@
     "slug": null,
     "expect": "illustrative",
     "chapterState": 18,
+    "lines": 17
+  },
+  {
+    "id": "18-32",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 18,
+    "lines": 9
+  },
+  {
+    "id": "18-33",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 18,
     "lines": 2
   },
   {
-    "id": "18-31",
+    "id": "18-34",
     "kind": "sql",
     "slug": "pg-stat-io",
     "run": "exec",
@@ -224,7 +240,7 @@
     "lines": 4
   },
   {
-    "id": "18-32",
+    "id": "18-35",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",

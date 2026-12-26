@@ -1,5 +1,4 @@
-UPDATE 1
-   full_name   |    plan
----------------+------------
- Fiona O'Brien | enterprise
+ reference | status | assigned_agent_id | first_response_at
+-----------+--------+-------------------+-------------------
+ LUM-1036  | open   |                   |
 (1 row)

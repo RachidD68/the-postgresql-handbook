@@ -8,7 +8,7 @@
 -- differently-worded same-topic -> still near, which is why vector search
 -- finds what FTS's exact-term match misses). The embedding_model column is
 -- labelled 'book-fixture-det-v1' precisely so nothing here pretends a real
--- model produced it; §6 shows the C# that calls a real model in production.
+-- model produced it; Chapter 23's Lumina.Search is the C# that calls a real model in production.
 --
 -- The metadata jsonb column carries area/severity/verified, so one row is
 -- relational (ticket_id), documentary (metadata), lexical (search_tsv) and

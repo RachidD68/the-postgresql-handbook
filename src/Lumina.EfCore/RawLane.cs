@@ -29,6 +29,7 @@ public class TicketReadService(LuminaDbContext db)
         db.Tickets
             .Where(t => t.Status == "open")
             .OrderByDescending(t => t.CreatedAt)
+            .ThenByDescending(t => t.Id)       // the unique tiebreaker
             .Skip(page * pageSize).Take(pageSize)
             .Select(t => new TicketSummary(t.Reference, t.Subject, t.CreatedAt))
             .ToList();
@@ -57,20 +58,22 @@ public static class Sql
         """;
 
     public const string ClaimNextJob = """
-        WITH claimed AS (
+        WITH picked AS MATERIALIZED (
+            SELECT id
+            FROM ticket_job
+            WHERE job_state = 'queued'
+              AND run_after <= '2026-01-15 09:00:00+00'
+            ORDER BY id
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+        ), claimed AS (
             UPDATE ticket_job
             SET job_state = 'running',
                 locked_at = '2026-01-15 09:00:00+00',
                 locked_by = 'worker-ef'
-            WHERE id IN (SELECT id
-                         FROM ticket_job
-                         WHERE job_state = 'queued'
-                           AND run_after <= '2026-01-15 09:00:00+00'
-                         ORDER BY id
-                         FOR UPDATE SKIP LOCKED
-                         LIMIT 1)
+            WHERE id IN (SELECT id FROM picked)
             RETURNING id, job_kind
         )
-        SELECT id, job_kind FROM claimed;
+        SELECT id, job_kind FROM claimed ORDER BY id;
         """;
 }

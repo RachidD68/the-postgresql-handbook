@@ -97,10 +97,35 @@ function Step-Rejoin {
     Invoke-Sql db 'SELECT pg_is_in_recovery(), subject FROM lumina.ticket WHERE id = 1'
 }
 
+# Run a query on a service and return its single value, without echoing it.
+function Get-Scalar([string]$service, [string]$sql) {
+    $value = & docker @base exec -T $service psql -U postgres -d lumina -qAt -c $sql
+    if ($LASTEXITCODE -ne 0) { throw "query on $service failed: $sql" }
+    return "$value".Trim()
+}
+
 function Step-Failback {
     Write-Host "`n== failback: a planned switch, so nothing is lost ==" -ForegroundColor Yellow
+    # "Nothing is lost" has a precondition: the standby must be connected and
+    # streaming when the primary stops. Check before stopping anything.
+    $streaming = Get-Scalar replica "SELECT count(*) FROM pg_stat_replication WHERE state = 'streaming'"
+    if ($streaming -ne '1') {
+        throw "db is not streaming from replica (found $streaming standbys); a switch now could lose commits. Nothing was stopped."
+    }
     # A clean stop sends the standby every last byte of WAL before it exits.
     Invoke-Compose stop replica
+    # Proof, before anything is promoted or deleted: the stopped server's final
+    # checkpoint must be inside the WAL that db has received.
+    $control = & docker @base run --rm --no-deps --user postgres replica "pg_controldata -D $pgdata"
+    if ($LASTEXITCODE -ne 0) { throw 'pg_controldata on the stopped primary failed' }
+    $state = ($control | Select-String 'Database cluster state:\s+(.+)$').Matches[0].Groups[1].Value.Trim()
+    $checkpoint = ($control | Select-String 'Latest checkpoint location:\s+(\S+)').Matches[0].Groups[1].Value
+    $received = Get-Scalar db 'SELECT pg_last_wal_receive_lsn()'
+    $caughtUp = Get-Scalar db "SELECT pg_last_wal_receive_lsn() > '$checkpoint'::pg_lsn"
+    Write-Host "`nold primary: $state, final checkpoint at $checkpoint; db has received up to $received"
+    if ($state -ne 'shut down' -or $caughtUp -ne 't') {
+        throw "db has not received the old primary's final checkpoint. Nothing was promoted or deleted: start replica again (docker compose --profile replica start replica) and retry."
+    }
     Invoke-Sql db 'SELECT pg_promote()'
     Invoke-Sql db 'SELECT pg_is_in_recovery(), pg_walfile_name(pg_current_wal_lsn())'
     # The old standby is now a timeline behind. Remove it; `setup` builds a new one.

@@ -1,9 +1,9 @@
 using Lumina.Search;
 
 // Chapter 23's demos, one per section that ships C#:
-//   dotnet run -- semantic   (§6: embed the query, ORDER BY distance)
-//   dotnet run -- hybrid     (§7: FTS lane + vector lane, RRF-fused — default)
-//   dotnet run -- ingest     (§6: embed at write time; inserts one article)
+//   dotnet run -- semantic   (Listing 23.36: embed the query, ORDER BY distance)
+//   dotnet run -- hybrid     (Listing 23.41: FTS lane + vector lane, RRF-fused — default)
+//   dotnet run -- ingest     (Listing 23.35: embed at write time; inserts one article)
 //
 // Requires the book's container (Chapter 1's compose file) at chapter state
 // 23: scripts/reset-to-chapter.ps1 -Chapter 23. The fallback connection string

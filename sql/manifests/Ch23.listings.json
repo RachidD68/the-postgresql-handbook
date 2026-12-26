@@ -182,7 +182,7 @@
     "slug": "reembed-expand-contract",
     "run": "exec",
     "chapterState": 23,
-    "lines": 28
+    "lines": 52
   },
   {
     "id": "23-24",
@@ -238,7 +238,7 @@
     "slug": "filtered-ann-iterative-scan",
     "run": "exec",
     "chapterState": 23,
-    "lines": 25
+    "lines": 26
   },
   {
     "id": "23-31",
@@ -246,7 +246,7 @@
     "slug": null,
     "expect": "match",
     "chapterState": 23,
-    "lines": 18
+    "lines": 19
   },
   {
     "id": "23-32",

@@ -1,0 +1,7 @@
+BEGIN
+UPDATE 40
+ROLLBACK
+ reference | status
+-----------+--------
+ LUM-1036  | open
+(1 row)

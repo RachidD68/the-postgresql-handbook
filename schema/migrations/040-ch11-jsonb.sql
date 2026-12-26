@@ -29,10 +29,10 @@ WHERE c.id = t.customer_id
 -- The two mobile-tagged tickets carry nested device info (deep paths need depth).
 UPDATE lumina.ticket
 SET custom_fields = custom_fields
-        || '{"device": {"os": "iOS", "os_version": "19.2", "app_version": "4.8.1"}}'
+        || '{"device": {"os": "Android", "os_version": "15", "app_version": "4.2.1"}}'
 WHERE reference = 'LUM-1004';
 
 UPDATE lumina.ticket
 SET custom_fields = custom_fields
-        || '{"device": {"os": "Android", "os_version": "17", "app_version": "4.7.0"}}'
+        || '{"device": {"os": "iOS", "os_version": "18.2", "app_version": "4.3.0"}}'
 WHERE reference = 'LUM-1033';

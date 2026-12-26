@@ -1,6 +1,7 @@
- id |  name   |                description
-----+---------+-------------------------------------------
-  3 | invoice | Invoice contents, delivery, and tax lines
-(1 row)
+ id |    name    |            was             |                   now
+----+------------+----------------------------+-----------------------------------------
+  4 | refund     | Refund requests and status | Refunds, credits, and their status
+ 31 | chargeback |                            | Card payments disputed through the bank
+(2 rows)
 
-INSERT 0 1
+INSERT 0 2

@@ -1,23 +1,12 @@
-BEGIN
-GRANT
-SET
-SET
- own_open
-----------
-        6
-(1 row)
-
- through_view
---------------
-         6547
-(1 row)
-
-RESET
-ALTER VIEW
-SET
- through_view
---------------
-            6
-(1 row)
-
-ROLLBACK
+   table_name   | can_write
+----------------+-----------
+ agent          | f
+ customer       | f
+ sla_policy     | f
+ tag            | f
+ team           | f
+ ticket_comment | t
+ ticket_event   | t
+ ticket_job     | f
+ ticket_tag     | f
+(9 rows)

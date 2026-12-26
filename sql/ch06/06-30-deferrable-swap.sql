@@ -14,4 +14,5 @@ SET CONSTRAINTS ALL DEFERRED;   -- judge me at commit, not per statement
 UPDATE desk_assignment SET desk_no = 2 WHERE agent_name = 'Priya';
 UPDATE desk_assignment SET desk_no = 1 WHERE agent_name = 'Marcus';
 
+SET CONSTRAINTS ALL IMMEDIATE;  -- run the postponed check now: it passes
 ROLLBACK;  -- undo the whole demo; COMMIT would have kept the swap

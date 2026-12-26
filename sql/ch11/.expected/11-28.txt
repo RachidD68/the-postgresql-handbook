@@ -1,6 +1,6 @@
  reference | as_text | as_jsonb  | version | has_po
 -----------+---------+-----------+---------+--------
  LUM-1001  |         |           |         | t
- LUM-1004  | iOS     | "iOS"     |    19.2 | t
- LUM-1033  | Android | "Android" |      17 | f
+ LUM-1004  | Android | "Android" |      15 | t
+ LUM-1033  | iOS     | "iOS"     |    18.2 | f
 (3 rows)

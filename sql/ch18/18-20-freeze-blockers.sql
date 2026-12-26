@@ -13,4 +13,8 @@ UNION ALL
 SELECT 'replication slot', slot_name, greatest(age(xmin), age(catalog_xmin))
 FROM pg_replication_slots
 WHERE coalesce(xmin, catalog_xmin) IS NOT NULL
+UNION ALL
+SELECT 'standby feedback', application_name, age(backend_xmin)
+FROM pg_stat_replication
+WHERE backend_xmin IS NOT NULL
 ORDER BY xids_held DESC;

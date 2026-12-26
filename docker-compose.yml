@@ -19,6 +19,10 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - lumina-data:/var/lib/postgresql
+      # The book's listings and exercise solutions, read-only, so psql inside the
+      # container runs them by the path the book prints: \i sql/ch02/...
+      - ./sql:/sql:ro
+      - ./exercises:/exercises:ro
     # Server-level settings that keep the book's EXPLAIN output reproducible.
     # Session/database-level knobs (jit, work_mem, ...) are pinned by
     # scripts/reset-to-chapter.ps1 via ALTER DATABASE, so they apply on any server.

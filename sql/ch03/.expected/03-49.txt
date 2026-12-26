@@ -1,9 +1,7 @@
-CREATE TABLE
-INSERT 0 3
-TRUNCATE TABLE
- id
-----
-  1
-(1 row)
+ merge_action | id |  name   |              description
+--------------+----+---------+---------------------------------------
+ UPDATE       |  6 | webhook | Outbound webhook delivery and retries
+ INSERT       | 35 | webinar | Live training sessions
+(2 rows)
 
-INSERT 0 1
+MERGE 2

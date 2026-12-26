@@ -3,7 +3,7 @@
 --              (needs pgvector: the companion container has it; on a
 --              native install see Appendix A)
 
--- The scanner question's query vector, exactly as §5 obtained it:
+-- The scanner question's query vector, exactly as Listing 23.24 obtained it:
 SELECT embedding AS qv
 FROM kb_article
 WHERE title LIKE 'Document feeder%'
@@ -27,6 +27,7 @@ SELECT id, title, distance FROM team1_search;
 BEGIN;
 SET LOCAL enable_seqscan = off;     -- diagnostic only, as Listing 23.30:
 SET LOCAL enable_bitmapscan = off;  -- leave the planner nothing but the HNSW
+SET LOCAL hnsw.iterative_scan = off;  -- the default before pgvector 1.0
 
 -- 2. Forced through the graph: three rows, though team 1 owns twenty articles.
 SELECT id, title, distance FROM team1_search;
@@ -39,7 +40,7 @@ COMMIT;
 
 -- What happened to the query's shape: almost nothing — a Chapter 7 join
 -- and a WHERE slid in beside the ORDER BY ... LIMIT, so the filter and
--- the ranking run in one statement. That is §1's promised payoff: no
+-- the ranking run in one statement. That is the chapter's promised payoff: no
 -- second system to keep in sync.
 --
 -- What the three runs show: the planner picks ONE access path. Unforced,
@@ -49,7 +50,7 @@ COMMIT;
 -- those forty belong to team 1, and three rows come back with no error.
 -- hnsw.iterative_scan repairs it by resuming the walk. On a corpus large
 -- enough that the planner chooses the graph by itself, run 2 is what your
--- users get unless you set it.
+-- users get on pgvector 0.8 unless you set it; 1.0 turns it on by default.
 --
 -- The inner join also dropped every article whose ticket_id is
 -- NULL (133 of the 200: general knowledge distilled from no ticket).

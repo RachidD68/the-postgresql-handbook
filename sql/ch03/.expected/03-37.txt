@@ -1,0 +1,6 @@
+ reference | was  |  now
+-----------+------+--------
+ LUM-1039  | high | urgent
+(1 row)
+
+UPDATE 1

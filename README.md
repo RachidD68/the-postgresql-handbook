@@ -6,9 +6,9 @@
 
 <p align="center"><strong>From First Query to Production Database</strong></p>
 
-<p align="center"><em>From your first SELECT to indexes, query plans, row-level security, backups, partitioning, and replication — every SQL listing run against a live PostgreSQL 19.</em></p>
+<p align="center"><em>From your first SELECT to indexes, query plans, row-level security, backups, partitioning, and replication — with the SQL listings run against a live PostgreSQL 19 by an automated harness.</em></p>
 
-<p align="center"><strong>📖 <a href="https://leanpub.com/thepostgresqlhandbook">Read it on Leanpub</a> — pay what you want.</strong></p>
+<p align="center"><strong>📖 <a href="https://leanpub.com/thepostgresqlhandbook">Read it on Leanpub</a></strong></p>
 
 <p align="center"><sub>The book itself ships through Leanpub. This repository hosts the companion code, errata, and reader feedback.</sub></p>
 
@@ -22,9 +22,9 @@ This book teaches **PostgreSQL** the way you will actually use it — through on
 
 Across five parts and twenty-three chapters you go from schema design and CRUD through relational thinking — joins, aggregation, subqueries and CTEs, window functions — into what makes PostgreSQL PostgreSQL: JSONB beside relational columns, full-text search, server-side functions and triggers, and MVCC concurrency explained without hand-waving. The back half is operations: indexes, EXPLAIN and query tuning, security and row-level security, backups and monitoring, partitioning, and streaming replication with connection pooling. The last three chapters connect it to application code — raw Npgsql, EF Core, and pgvector for semantic and hybrid search.
 
-The book is 675 pages in its second edition: twenty-three chapters, seven appendices, 69 exercises with worked solutions, and 69 figures.
+The book is 686 pages in its second edition: twenty-three chapters, seven appendices, 69 exercises with worked solutions, and 69 figures.
 
-An automated harness ran 364 of the book's 373 SQL listings against a live PostgreSQL 19, each at the chapter state it assumes: a listing meant to succeed had to succeed, and a listing meant to fail had to fail with the error code the text names. The other nine are environment commands (creating a database, promoting a standby). The harness checks how each listing ends, not the rows it returns; most printed result grids are read in from captured runs rather than typed. The seed data is deterministic (a fixed random seed, a fixed timestamp anchor), so after a reset the grid you get should be the one in the book. All 69 exercise solutions go through the same harness.
+An automated harness ran 369 of the book's 378 SQL listings against a live PostgreSQL 19, each at the chapter state it assumes: a listing meant to succeed had to succeed, and a listing meant to fail had to fail with the error code the text names. The other nine are environment commands (creating a database, promoting a standby). The harness checks how each listing ends, not the rows it returns; most printed result grids are read in from captured runs rather than typed. The seed data is deterministic (a fixed random seed, a fixed timestamp anchor), so after a reset the grid you get should be the one in the book. All 69 exercise solutions go through the same harness.
 
 ## What's new in the second edition
 
@@ -107,6 +107,15 @@ If PowerShell answers that running scripts is disabled on this system, run `Set-
 If the shell answers `Permission denied` to the first form, run the script through bash instead: `bash scripts/reset-to-chapter.sh 1`.
 
 That gives you the database Chapter 1 expects. Pass any chapter number to get the state that chapter opens from; each chapter's listings were verified against its own state. No Docker? Appendix A covers a native install; the scripts work identically against it, connecting via the standard `PGHOST` / `PGPORT` / `PGUSER` / `PGPASSWORD` environment variables (default `localhost:5432` as `postgres`). When a reset script finds no `psql` on your machine, it runs the one inside the `lumina-db` container, so Docker alone is enough.
+
+To open psql in the container, connected to the book's database, and run any listing by the path the book prints:
+
+```
+docker exec -it lumina-db psql -U postgres -d lumina
+\i sql/ch02/02-01-the-spreadsheet-smell.sql
+```
+
+The container sees `sql/` and `exercises/` read-only. If you created it before v2.1, run `docker compose up -d` once to add them; your data stays.
 
 A reset drops and recreates the `lumina` and `lumina_replica` databases and the four roles Chapters 14 and 17 create (`lumina_api`, `lumina_app`, `lumina_readonly`, `support_agent`), and removes only the subscriptions and logical replication slots that belong to those databases. Use a server dedicated to the book: if the server holds any other database, the script stops and names it, and `-Force` (`--force` for the shell script) is how you tell it you meant that server.
 

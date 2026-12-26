@@ -1,10 +1,22 @@
 BEGIN
 CREATE TABLE
-ALTER TABLE
+CREATE INDEX
 ALTER TABLE
 SET
 DEBUG:  verifying table "ticket_event_flat"
 ALTER TABLE
+SET
+LOCK TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
 DEBUG:  partition constraint for table "ticket_event_flat" is implied by existing constraints
 ALTER TABLE
+RESET
+ setval
+--------
+ 521561
+(1 row)
+
+CREATE TABLE
 ROLLBACK

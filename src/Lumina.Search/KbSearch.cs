@@ -17,8 +17,8 @@ public sealed record SearchHit(long Id, string Title, double Score);
 public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
 {
     // Embedding at ingestion: the vector is written WITH the row, and the
-    // model's identity is written WITH the vector. Re-embedding under a new
-    // model later means rewriting both columns together (Chapter 23 §2).
+    // model's identity is written WITH the vector. A model change adds a
+    // second pair of columns: Chapter 23, "Changing models" (Listing 23.23).
     public async Task<long> IngestAsync(
         string title, string body, long? ticketId = null,
         CancellationToken ct = default)
@@ -44,8 +44,8 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
 
     // Embedding at query time: the user's words become a vector through the
     // SAME model that embedded the corpus, then the canonical kNN shape from
-    // Chapter 23 §3 runs with the vector as a parameter. The WHERE on
-    // embedding_model enforces §2's rule in the query itself: a row embedded by
+    // Listing 23.10 runs with the vector as a parameter. The WHERE on
+    // embedding_model enforces the pair rule in the query itself: a row embedded by
     // another model (mid re-embed, say) is not a near neighbor, it is noise.
     public async Task<IReadOnlyList<SearchHit>> SemanticAsync(
         string query, int k = 5, CancellationToken ct = default)
@@ -75,7 +75,7 @@ public sealed class KbSearch(NpgsqlDataSource source, IEmbedder embedder)
         return hits;
     }
 
-    // Chapter 23 §7's fusion query, near-verbatim, with the two lane inputs bound
+    // Listing 23.39's fusion query, near-verbatim, with the two lane inputs bound
     // as parameters: the user's embedding feeds the vector lane, the user's
     // WORDS feed the lexical lane. One user query, two representations. Only
     // the vector lane filters on embedding_model: words mean the same thing

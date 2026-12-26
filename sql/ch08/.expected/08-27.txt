@@ -1,6 +1,7 @@
-       team        | resolved | avg_minutes | median_cont | median_disc
--------------------+----------+-------------+-------------+-------------
- Billing           |        7 |        2002 |        1410 |        1410
- Onboarding        |        6 |        1419 |       671.5 |         185
- Technical Support |       13 |        3693 |        4213 |        4213
-(3 rows)
+       team        | tickets | avg_minutes
+-------------------+---------+-------------
+ Billing           |      12 |        2002
+ Onboarding        |       7 |        1419
+ Technical Support |      21 |        3693
+ ALL TEAMS         |      40 |        2713
+(4 rows)

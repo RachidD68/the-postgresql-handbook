@@ -410,13 +410,29 @@
   {
     "id": "16-52",
     "kind": "sql",
+    "slug": "reading-buffers",
+    "run": "exec",
+    "chapterState": 16,
+    "lines": 8
+  },
+  {
+    "id": "16-53",
+    "kind": "psql-output",
+    "slug": null,
+    "expect": "illustrative",
+    "chapterState": 16,
+    "lines": 25
+  },
+  {
+    "id": "16-54",
+    "kind": "sql",
     "slug": "generic-plan",
     "run": "exec",
     "chapterState": 16,
     "lines": 14
   },
   {
-    "id": "16-53",
+    "id": "16-55",
     "kind": "psql-output",
     "slug": null,
     "expect": "match",

@@ -9,6 +9,7 @@ ORDER BY id LIMIT 1 \gset
 BEGIN;
 SET LOCAL enable_seqscan = off;     -- diagnostic only: leave the
 SET LOCAL enable_bitmapscan = off;  -- planner nothing but the HNSW
+SET LOCAL hnsw.iterative_scan = off;  -- the 0.8.x default, spelled out
 
 SELECT id, title,
        round((embedding <=> :'qv'::vector)::numeric, 4) AS distance

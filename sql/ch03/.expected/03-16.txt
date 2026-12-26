@@ -1,4 +1,10 @@
- reference | status | assigned_agent_id | first_response_at
------------+--------+-------------------+-------------------
- LUM-1036  | open   |                   |
-(1 row)
+CREATE TABLE
+INSERT 0 5
+ reference |             subject
+-----------+----------------------------------
+ LUM-1005  | Double-charged for November
+ LUM-1007  | SSO login loops back to sign-in
+ LUM-1020  | Emails to customers land in spam
+ LUM-1026  | Two-factor codes rejected
+ LUM-1036  | Latency spike on EU endpoints
+(5 rows)

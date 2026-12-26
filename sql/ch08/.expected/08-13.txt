@@ -1,5 +1,13 @@
-   company_name    | tickets_filed
--------------------+---------------
- Beacon Health     |             4
- Northwind Traders |             4
-(2 rows)
+       team        | total_minutes | avg_minutes
+-------------------+---------------+-------------
+ Billing           |         22824 |        2536
+ Onboarding        |          9669 |        1381
+ Technical Support |         73906 |        3695
+(3 rows)
+
+       team        | total_minutes | avg_minutes
+-------------------+---------------+-------------
+ Billing           |         14013 |        2002
+ Onboarding        |          8511 |        1419
+ Technical Support |         48008 |        3693
+(3 rows)

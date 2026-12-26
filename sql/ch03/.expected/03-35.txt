@@ -1,6 +1,7 @@
- reference | was  |  now
------------+------+--------
- LUM-1039  | high | urgent
-(1 row)
+ ticket_id | tag_id
+-----------+--------
+        36 |      9
+        36 |     15
+(2 rows)
 
-UPDATE 1
+DELETE 2

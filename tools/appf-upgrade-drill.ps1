@@ -12,7 +12,8 @@
       2. initdb an 18 cluster, start it, and load a small lumina database:
          100,000 drill_ticket rows, the vector extension, one CREATE STATISTICS
       3. stop 18 cleanly; initdb an empty 19 cluster beside it
-      4. pg_upgrade --check   (reads both clusters, changes nothing)
+      4. pg_upgrade --check   (reads both clusters, changes nothing; run with
+         the same mode flag as step 5)
       5. pg_upgrade           (the real run: copy, --link or --swap)
       6. start 19 and look: version, row count, which statistics arrived
       7. the two vacuumdb commands pg_upgrade itself asks for
@@ -180,11 +181,13 @@ Invoke-Sh 'initdb (19)' "$newBin/initdb -D $new $initdbOptions > /dev/null"
 $upgrade = "$newBin/pg_upgrade --old-bindir=$oldBin --new-bindir=$newBin --old-datadir=$old --new-datadir=$new"
 
 # -- 4. The dry run -------------------------------------------------------
-Write-Host '[4/7] pg_upgrade --check ...'
-Invoke-Sh 'pg_upgrade --check' "$upgrade --check"
+# The mode flag goes on the dry run too: with it, --check also makes the
+# checks that belong to that mode (one file system for --link and --swap).
+$flag = if ($Mode -eq 'copy') { '' } else { " --$Mode" }
+Write-Host "[4/7] pg_upgrade --check$flag ..."
+Invoke-Sh 'pg_upgrade --check' "$upgrade --check$flag"
 
 # -- 5. The upgrade -------------------------------------------------------
-$flag = if ($Mode -eq 'copy') { '' } else { " --$Mode" }
 Write-Host "[5/7] pg_upgrade ($Mode mode) ..."
 $watch = [System.Diagnostics.Stopwatch]::StartNew()
 Invoke-Sh 'pg_upgrade' "$upgrade$flag"
